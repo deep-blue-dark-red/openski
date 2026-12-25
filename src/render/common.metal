@@ -32,7 +32,7 @@ inline float2 velocity(float4 now, float4 prev) { return (now.xy / now.w - prev.
 // ---- terrain sampling: must agree with world.h ----
 struct Terrain { texture2d<float> hNear; texture2d<float> hMid; texture2d<float> hOuter; texture2d<float> gNear; texture2d<float> gMid; texture2d<float> gOuter;
     texture2d<float> maskA; texture2d<float> maskB; texture2d<float> lateral; texture2d<float> cover; texture2d<float> canopy; texture2d<float> tile0; texture2d<float> tile1; texture2d<float> tile2;
-    texture2d<float> deformN; texture2d<float> deformW; texture2d<float> shadowNear; texture2d<float> shadowMid; texture2d<float> skyVis; texture2d<float> powder; texture2d<float> sluff; };
+    texture2d<float> deformN; texture2d<float> deformW; texture2d<float> shadowNear; texture2d<float> shadowMid; texture2d<float> skyVis; texture2d<float> powder; texture2d<float> sluff; texture2d<float> rock; };
 constant float NEAR_CELL = 2.5, MID_CELL = 10, OUT_CELL = 60;
 inline float2 uvNear(float2 p) { return (p / NEAR_CELL + 2048.5) / 4096; }
 inline float2 uvMid(float2 p) { return (p / MID_CELL + 2048.5) / 4096; }

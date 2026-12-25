@@ -43,8 +43,10 @@ struct SkinData { struct V { float p[3]; u32 n, bone, weight, col, mat; }; std::
 struct Input { bool key[256] = {}; bool pressed[256] = {}; float mdx = 0, mdy = 0, scroll = 0; bool mouse = false, click = false, quit = false; float mx = 0, my = 0; std::string text; };
 
 struct Renderer {
-    struct Impl; Impl* d = nullptr; int outW = 0, outH = 0, renW = 0, renH = 0; float gpuMs = 0, renderScale = 1, uiScale = 1; std::string gpuName, capture; // capture: file name for a picture of the next frame
+    struct Impl; Impl* d = nullptr; int outW = 0, outH = 0, renW = 0, renH = 0; float gpuMs = 0, renderScale = 1, uiScale = 1; std::string gpuName, capture; bool stream = false; /* without a window, build rock in the background all the same, as a check */ // capture: file name for a picture of the next frame
     void init(World& w, int outw, int outh, float scale, bool window, const char* title);
+    void rest(); ~Renderer() { rest(); }                 // stops background work; call before the world goes away
+    void travel(World& w);                              // another mountain in the same window; meshes and skins must be added again
     void resize(int outw, int outh);                    // headless only: change the image size without reloading anything
     int addMesh(const MeshData& m); void markGlass(int mesh); void clearTracks(); void setSkin(const SkinData& s, int lod = 0); const Glyph& glyph(int font, int ch); float fontAscent(int font);
     bool poll(Input& in);                               // pumps window events; false once the window is closed
@@ -53,6 +55,7 @@ struct Renderer {
     std::vector<u8> photo(Scene& s, int samples, float shutter = 0); // accumulates many jittered frames; returns RGB, top row first
     void setProfile(bool on); std::string profileReport(); // time every pass separately (slows the frame down)
     FluffStats fluffStats(int level);                   // reads the air back; slow, for checks
+    std::string cragReport();                           // how the streaming of rock and cornices keeps up
     void settle();                                      // adapt the exposure at once instead of over a second
     std::vector<u8> readback();                         // last real-time frame
 };
