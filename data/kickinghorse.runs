@@ -1,0 +1,119 @@
+# Kicking Horse: what OpenStreetMap lacks. Read by ./openski --import "Kicking Horse" (format: src/import.h, readRuns).
+#
+# Run names and their order along each ridge are from the resort's 2025 winter trail map. The lines are not copied from it: starts are spaced along the
+# ridge crest in the 2021 lidar in proportion to the map's photographs, and each run is traced down the measured ground from there. So the ridge, side and
+# order are right, but a chute can be some tens of metres from the real one. This is a game map, not one to ski by.
+
+# --- lines that OpenStreetMap has, but without a name or with a slip in it
+name 86573430   Stellar Jay
+name 86573429   Downshift
+name 86573437   Downshift
+name 86573433   Crow Foot
+name 86573622   Gentle Ben
+name 86573425   Sliver Lining
+name 870955523  Feuz Ski-Out
+name 870955525  Feuz Bowl
+name 1548176100 Middle Ridge 139
+name 1548176969 Middle Ridge 140
+name 1548176970 Middle Ridge 141
+name 1548176971 Middle Ridge 142
+name 1548176972 Middle Ridge 143
+name 1548176973 Middle Ridge 144
+
+# --- grades that differ on the resort's map
+grade 48836247  easy          # Blaster
+grade 316623722 advanced      # Show Off
+grade 316623718 advanced      # Knee Deep
+
+# --- McFadden's Way: from the end of the Redemption Ridge Traverse to Cloud Nine
+trace advanced  51.280131,-117.083591  51.280130,-117.078260  McFadden's Way
+
+# CPR North: from CPR Ridge into Crystal Bowl
+trace expert    51.275767,-117.077401  51.278569,-117.078729  Golden Spike
+trace expert    51.276255,-117.076735  51.279162,-117.078046  Tunnel Vision
+trace expert    51.276669,-117.076310  51.279190,-117.078020  Craigellachie
+trace expert    51.276974,-117.075960  51.279390,-117.077882  Kettle Creek
+trace expert    51.277299,-117.075665  51.279919,-117.077528  Iron Horse
+trace expert    51.277657,-117.075424  51.280014,-117.077364  All Aboard
+trace expert    51.278237,-117.075043  51.280228,-117.076286  Main Line
+trace expert    51.278603,-117.074572  51.280379,-117.076098  Spurline
+trace expert    51.278930,-117.074285  51.280649,-117.075818  Dorchester
+trace expert    51.279596,-117.073627  51.281310,-117.075124  Highball
+trace expert    51.280092,-117.073132  51.282275,-117.073607  Derail
+trace expert    51.280535,-117.072952  51.282274,-117.073608  Whistle Blower
+trace expert    51.281728,-117.071647  51.283144,-117.071714  Boxcar
+trace expert    51.282038,-117.071299  51.283344,-117.071378  Tie One On
+trace expert    51.282417,-117.070816  51.283715,-117.070970  Jubilee
+trace expert    51.282750,-117.070376  51.284485,-117.069799  Local Motion
+
+# CPR South: from CPR Ridge into Bowl Over (the map numbers these but does not name them)
+trace advanced  51.276621,-117.076225  51.276258,-117.072692  CPR South 130
+trace advanced  51.277971,-117.075175  51.277527,-117.071736  CPR South 131
+trace advanced  51.279303,-117.073802  51.278697,-117.069530  CPR South 132
+trace advanced  51.280589,-117.072826  51.280927,-117.069631  CPR South 133
+trace expert    51.281530,-117.071719  51.281787,-117.068706  CPR South 134
+trace expert    51.282431,-117.070661  51.284784,-117.063494  CPR South 135
+
+# Redemption Ridge, glades into Crystal Bowl (the map gives the range 65-74 here; the order is inferred)
+trace advanced  51.278290,-117.088153  51.277584,-117.085353  Eden
+trace advanced  51.278612,-117.086893  51.278071,-117.081864  Shangri-La
+trace advanced  51.279020,-117.085691  51.278213,-117.081606  Redemption
+trace advanced  51.279630,-117.084749  51.278497,-117.081350  Hallelujah
+trace advanced  51.280060,-117.083576  51.279164,-117.080562  Pearly Gates
+trace advanced  51.280620,-117.082599  51.280133,-117.078315  Nirvana
+trace advanced  51.281144,-117.081526  51.280298,-117.078251  Amen
+trace advanced  51.281734,-117.080533  51.281230,-117.077323  Valhalla
+trace advanced  51.282473,-117.079839  51.281885,-117.076513  Xanadu
+trace advanced  51.283126,-117.078979  51.282763,-117.075655  Epiphany
+
+# Redemption Ridge North: into Feuz Bowl
+trace advanced  51.277673,-117.090872  51.280866,-117.088068  High Horse
+trace expert    51.277928,-117.089984  51.281115,-117.087438  Wild Horse
+trace advanced  51.278054,-117.089177  51.280838,-117.088097  Outlaw
+trace expert    51.278603,-117.087246  51.281064,-117.087274  Side Saddle
+trace expert    51.278774,-117.086587  51.281142,-117.086628  Branded
+trace expert    51.279196,-117.085490  51.281263,-117.086276  Cattle Prod
+trace advanced  51.279874,-117.084326  51.281987,-117.084526  Horse's Mouth
+trace expert    51.280243,-117.083461  51.283633,-117.082803  Horse Fly
+trace expert    51.280553,-117.083069  51.283646,-117.082788  Horse Play
+trace expert    51.280871,-117.082308  51.283640,-117.082799  Prairie Oyster
+trace expert    51.281143,-117.081723  51.283644,-117.082796  Mustang Sally
+trace expert    51.281607,-117.080846  51.283468,-117.082790  Wildfire
+trace expert    51.281909,-117.080478  51.283735,-117.082442  Stampede
+trace expert    51.282243,-117.080178  51.284022,-117.082143  One Trick Pony
+trace expert    51.282713,-117.079717  51.284362,-117.081499  Trigger
+trace expert    51.283082,-117.079189  51.284777,-117.080277  Saddle Sore
+trace expert    51.283444,-117.078857  51.287221,-117.078355  Stallion
+trace expert    51.284542,-117.077663  51.287219,-117.078358  Bareback
+
+# Whitewall: into Feuz Bowl
+trace expert    51.277733,-117.092145  51.280729,-117.089501  Prosperity
+trace expert    51.277878,-117.092760  51.280861,-117.089693  Certainty
+trace expert    51.278124,-117.093560  51.281110,-117.091738  Bear Chute
+trace expert    51.278622,-117.094338  51.281167,-117.092425  Last Chance
+trace expert    51.279453,-117.095746  51.281422,-117.092938  Two Trick Pony
+trace expert    51.279922,-117.096424  51.281413,-117.092956  Horseshoe
+trace expert    51.280389,-117.096926  51.281429,-117.092998  Gallop
+trace expert    51.280718,-117.097296  51.281456,-117.093058  Horse Chute
+trace expert    51.281044,-117.097706  51.281498,-117.093131  Gift Horse
+
+# Ozone: into Feuz Bowl (numbered, not named)
+trace expert    51.283397,-117.098328  51.281532,-117.093162  Ozone 136
+trace expert    51.283445,-117.097607  51.281982,-117.093004  Ozone 137
+trace expert    51.283702,-117.096468  51.282197,-117.092733  Ozone 138
+
+# Terminator Ridge, south side: into Super Bowl
+trace expert    51.273637,-117.069561  51.273190,-117.065196  'Stache
+trace expert    51.274096,-117.069273  51.273614,-117.065163  Winterland
+trace expert    51.274609,-117.068784  51.274288,-117.065135  Showcase Showdown
+trace expert    51.275059,-117.068388  51.274627,-117.064924  Interception
+trace expert    51.275400,-117.067926  51.275060,-117.064519  7:1
+trace expert    51.275837,-117.067663  51.277146,-117.064548  Double Dutch
+trace expert    51.276561,-117.067698  51.278155,-117.064374  Carpe Diem
+trace expert    51.277357,-117.067426  51.280459,-117.060351  End Zone
+
+# Terminator Ridge, north side: into Bowl Over
+trace expert    51.276530,-117.067800  51.278263,-117.070406  Truth
+trace expert    51.276942,-117.067894  51.278510,-117.069828  Lessor's Leap
+trace expert    51.277780,-117.067568  51.279734,-117.068059  Dare
+trace expert    51.278598,-117.067393  51.280096,-117.067701  Consequence
