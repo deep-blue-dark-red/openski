@@ -1,0 +1,6 @@
+openski
+build/
+build-detail/
+examples/lakelouise/
+openski-*.png
+.DS_Store
