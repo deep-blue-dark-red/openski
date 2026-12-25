@@ -1,0 +1,54 @@
+# Whistler Blackcomb: corrections to OpenStreetMap's names. Read by ./openski --import "Whistler Blackcomb" (format: src/import.h, readRuns).
+#
+# OpenStreetMap has over 500 named runs here, so nothing has to be traced. Some long runs are split into pieces, though, and some names carry notes.
+
+# --- one run, mapped in pieces that meet end to end
+rename Peak To Creek = Peak to Creek
+rename Peak to Creek - Upper = Peak to Creek
+rename Peak to Creek - Lower = Peak to Creek
+rename Peak to Creek - Lower Access = Peak to Creek Access
+rename Dave Murray Downhill - Upper = Dave Murray Downhill
+rename Dave Murray Downhill - Lower = Dave Murray Downhill
+rename Olympic - Upper = Olympic
+rename Olympic - Lower = Olympic
+rename Pony Trail - Upper = Pony Trail
+rename Pony Trail - Middle = Pony Trail
+rename Pony Trail - Lower = Pony Trail
+rename Bear Cub - Upper = Bear Cub
+rename Bear Cub - Lower = Bear Cub
+rename Upper Whiskey Jack = Whiskey Jack
+rename Lower Whiskey Jack = Whiskey Jack
+rename Gear Jammer - Upper = Gear Jammer
+rename Gear Jammer - Lower = Gear Jammer
+rename Crabapple - Upper = Crabapple
+rename Crabapple - Middle = Crabapple
+rename Crabapple - Lower = Crabapple
+rename Seppo's - Upper = Seppo's
+rename Seppo's - Lower = Seppo's
+
+# --- closures of one season
+rename East Ridge (CLOSED FOR 2027) = East Ridge
+rename Sneaky Pete (CLOSED FOR 2027) = Sneaky Pete
+rename The Coffin (CLOSED FOR 2027) = The Coffin
+rename West Cirque (CLOSED FOR 2027) = West Cirque
+rename Whistler Bowl (CLOSED FOR 2027) = Whistler Bowl
+rename Whistler Bowl Access (CLOSED FOR 2027) = Whistler Bowl Access
+rename Whistler Bowl Shoulder (CLOSED FOR 2027) = Whistler Bowl Shoulder
+
+# --- slips
+rename Search Ski Areas, Lifts, and Runs Stuie's Slope = Stuie's Slope
+rename Asian Pussy (AP) = AP
+rename Farnz's = Franz's
+rename Secrect Bowl Traverse (High Side) = Secret Bowl Traverse (High Side)
+rename Sympohny Glades = Symphony Glades
+rename Rendevous Drive = Rendezvous Drive
+rename Buzz Cut Connecter = Buzz Cut Connector
+rename Upper McConkeys = Upper McConkey's
+rename Jersey Cream wall = Jersey Cream Wall
+rename kadenwood Gondola Upper Line = Kadenwood Gondola Line
+rename 7th Heave Express Chairlift Line = 7th Heaven Lift Line
+rename Garbonzo Express Chairlift Line = Garbanzo Lift Line
+rename Symphony Express Chairlift Line = Symphony Lift Line
+rename Crystal Ridge Express Chairlift Run = Crystal Ridge Lift Line
+rename Harmony Chairlift Line = Harmony Lift Line
+rename Harmony 6 Express Chairlift = Harmony 6 Express
