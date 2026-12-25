@@ -2,5 +2,7 @@ openski
 build/
 build-detail/
 examples/lakelouise/
+examples/kickinghorse/
+examples/whistlerblackcomb/
 openski-*.png
 .DS_Store
