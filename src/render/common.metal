@@ -32,7 +32,7 @@ inline float2 velocity(float4 now, float4 prev) { return (now.xy / now.w - prev.
 // ---- terrain sampling: must agree with world.h ----
 struct Terrain { texture2d<float> hNear; texture2d<float> hMid; texture2d<float> hOuter; texture2d<float> gNear; texture2d<float> gMid; texture2d<float> gOuter;
     texture2d<float> maskA; texture2d<float> maskB; texture2d<float> lateral; texture2d<float> cover; texture2d<float> canopy; texture2d<float> tile0; texture2d<float> tile1; texture2d<float> tile2;
-    texture2d<float> deformN; texture2d<float> deformW; texture2d<float> shadowNear; texture2d<float> shadowMid; texture2d<float> skyVis; };
+    texture2d<float> deformN; texture2d<float> deformW; texture2d<float> shadowNear; texture2d<float> shadowMid; texture2d<float> skyVis; texture2d<float> powder; texture2d<float> sluff; };
 constant float NEAR_CELL = 2.5, MID_CELL = 10, OUT_CELL = 60;
 inline float2 uvNear(float2 p) { return (p / NEAR_CELL + 2048.5) / 4096; }
 inline float2 uvMid(float2 p) { return (p / MID_CELL + 2048.5) / 4096; }
@@ -60,7 +60,20 @@ inline float phaseHG(float c, float g) { return (1 - g * g) / (4 * PI_ * pow(1 +
 inline float phaseM(float c) { return mix(phaseHG(c, .78), phaseHG(c, .2), .35); }
 inline float2 skyUV(float3 d, float3 sun, float r) { float hz = -acos(clamp(sqrt(max(0., r * r - RG * RG)) / r, -1., 1.)); (void)hz; float beta = acos(clamp(sqrt(max(0., r * r - RG * RG)) / r, -1., 1.)); float zen = acos(clamp(d.y, -1., 1.)), zh = PI_ - beta; float v; if (zen < zh) { float c = 1 - zen / zh; v = (1 - sqrt(max(0., c))) * .5; } else { v = .5 + .5 * sqrt(sat((zen - zh) / beta)); }
     float2 a = normalize(d.xz + 1e-6), b = normalize(sun.xz + 1e-6); float cs = clamp(dot(a, b), -1., 1.); return float2(sqrt(acos(cs) / PI_), v); }
-inline float3 skyRadiance(texture2d<float> lut, float3 d, float3 sun, float camY) { return lut.sample(sLin, skyUV(d, sun, 6360 + max(camY, 1300.) * 1e-3), level(0)).xyz; }
+constant float3 MOONLIGHT = float3(.40, .66, 1.15); // the sun's light off grey rock, seen by eyes that have gone blue in the dark
+inline float duskLift(constant Frame& F) { return 1 + 90 * sq(sat((-F.solar.y - .015) / .16)); } // eyes follow the fading light over many minutes; the picture has to do it for them
+// The sky table holds two skies one above the other: lit by the sun, and lit by the moon. Starlight and airglow never quite go out.
+inline float3 skyRadiance(texture2d<float> lut, float3 d, constant Frame& F) { float r = 6360 + max(F.cam.y, 1300.) * 1e-3, H = lut.get_height() * .5; float2 a = skyUV(d, F.solar.xyz, r); float3 c = lut.sample(sLin, float2(a.x, clamp(a.y * H, .5, H - .5) / (2 * H)), level(0)).xyz; if (F.moon.w > 0) { a = skyUV(d, F.moon.xyz, r); c += lut.sample(sLin, float2(a.x, (H + clamp(a.y * H, .5, H - .5)) / (2 * H)), level(0)).xyz; } return c + F.key.w * float3(.0009, .0013, .0021); }
+// ---- grids of powder in the air (fluff.metal) ----
+constant int2 FGRID[2] = {int2(128, 24), int2(64, 24)}; /* cells across, cells high */ constant float DUST_FALL = .22, SNOW_FALL = 1.1; // m/s
+constexpr sampler sWin(filter::linear, mip_filter::linear, s_address::repeat, t_address::clamp_to_edge, r_address::repeat);
+inline int2 fluffCell(uint2 p, int2 o, int n) { return o + ((int2(p) - o) & (n - 1)); }
+inline float3 fluffUV(float3 g, int2 o, int2 n) { return float3((g.x + float(o.x & (n.x - 1))) / n.x, g.y / n.y, (g.z + float(o.y & (n.x - 1))) / n.x); } // g: cells from the corner of the window
+inline bool fluffIn(float2 g, int n) { return all(g > .5) && all(g < n - .5); }
+constexpr sampler sWin2(filter::linear, address::repeat);
+inline float4 fluffGround(texture2d<float> G, float2 g, int2 o, int n) { return G.sample(sWin2, (g + float2(o & (n - 1))) / n, level(0)); }
+// Light from the headlamp and from lamps on buildings and lifts, falling on a surface (n = 0: on something without one, like a snowflake)
+inline float3 lampLight(constant Frame& F, float3 rel, float3 n) { float3 s = 0; for (uint i = 0; i < F.idx.z; i++) { float3 q = F.lampP[i].xyz - rel; float d2 = dot(q, q); if (d2 > 14400) continue; q *= rsqrt(d2 + 1e-4); float edge = F.lampD[i].w, cone = edge > -1 ? sq(sat((dot(-q, F.lampD[i].xyz) - edge) / (1 - edge))) * 1.4 : 1; float nl = any(n != 0) ? sat(dot(n, q) * .85 + .15) : .5; s += (i == 0 ? float3(1, .96, .88) : float3(1, .70, .38)) * (F.lampP[i].w * cone * nl / (d2 + 4) * sat(1 - d2 / 14400)); } return s; }
 inline float3 shEval(constant SkyInfo& S, float3 n) { // irradiance / pi from L2 radiance coefficients
     float3 r = .886227 * S.sh[0].xyz + 1.023328 * (S.sh[1].xyz * n.y + S.sh[2].xyz * n.z + S.sh[3].xyz * n.x) + .858086 * (S.sh[4].xyz * n.x * n.y + S.sh[5].xyz * n.y * n.z + S.sh[7].xyz * n.x * n.z) + S.sh[6].xyz * (.743125 * n.z * n.z - .247708) + .429043 * S.sh[8].xyz * (n.x * n.x - n.y * n.y); return max(r, 0.) / PI_; }
 )MSL"

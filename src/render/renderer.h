@@ -18,12 +18,18 @@ struct Actor { mat4 bone[BONES], prev[BONES]; vec4 tint[8]; };     // tint: jack
 struct Object { int mesh; mat4 m, prev; vec4 tint = vec4(1, 1, 1, 0); };
 struct ParticleCPU { vec3 p; float size; vec3 v; float life; float alpha, seed, kind, age; };
 struct TrackSplat { float x0, z0, x1, z1, half, depth, berm, soft; };
+struct PowderPatch { static constexpr int N = 16, WINDOW = 64 /* blocks across the map, which wraps around */; static constexpr float CELL = .3f; float v[N * N * 2]; }; // change in snow height, how churned up it is
 struct UIVertex { float x, y, u, v; u32 col; };
 struct Glyph { float u0, v0, u1, v1, w, h, ox, oy, adv; };
 
+struct FluffSource { vec3 a; float r = .15f; vec3 b; float pad0 = 0; vec3 v; float pad1 = 0; float fine = 0, coarse = 0, push = 0, pad2 = 0; }; // stirs the air along a capsule and puts powder in it: m2 of light-blocking area, for dust that hangs and for heavier snow that runs
+struct FluffStats { double fine = 0, coarse = 0; float speed = 0, divergence = 0; int bad = 0; };
+struct Lamp { vec3 p; float power = 0; vec3 dir = vec3(0, -1, 0); float cone = -1; }; // power: irradiance at 1 m, on the scale where sunlight is 1; cone: cosine of the edge
+
 struct Scene {
-    Camera cam; vec3 sun = vec3(0, 1, 0); float time = 0; Weather wx; Look look; vec3 focusPoint; // track maps are centred here
-    std::vector<Object> objects; std::vector<Actor> actors; std::vector<ParticleCPU> particles; std::vector<TrackSplat> tracks; // tracks: new since last frame
+    Camera cam; vec3 sun = vec3(0, 1, 0); float time = 0; vec3 moon = vec3(0, -1, 0); float moonlight = 0, sidereal = 0, latitude = .9f; std::vector<Lamp> lamps; // moonlight: strength of the full moon, 0 = no night sky
+    Weather wx; Look look; vec3 focusPoint; // track maps are centred here
+    std::vector<Object> objects; std::vector<Actor> actors; std::vector<ParticleCPU> particles; std::vector<TrackSplat> tracks; std::unordered_map<int, PowderPatch> powder; vec2 powderAt; bool slid = false; std::vector<FluffSource> fluff; vec3 fluffAt; float dt = 0; // tracks: new since last frame; powder: changed blocks by map slot
     std::vector<UIVertex> ui; bool cut = false;                    // cut: camera jumped, drop history
 };
 struct MeshData { struct V { float p[3]; u32 n; float u, v; u32 col, mat; }; std::vector<V> v; std::vector<u32> i;
@@ -46,5 +52,7 @@ struct Renderer {
     void frame(Scene& s);                               // one real-time frame, presented to the window (or offscreen when headless)
     std::vector<u8> photo(Scene& s, int samples, float shutter = 0); // accumulates many jittered frames; returns RGB, top row first
     void setProfile(bool on); std::string profileReport(); // time every pass separately (slows the frame down)
+    FluffStats fluffStats(int level);                   // reads the air back; slow, for checks
+    void settle();                                      // adapt the exposure at once instead of over a second
     std::vector<u8> readback();                         // last real-time frame
 };
