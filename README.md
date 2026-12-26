@@ -1,5 +1,7 @@
 # OpenSki
 
+![Lake Louise](images/larch.jpg)
+
 A ski simulator for Apple silicon, built on open terrain data. Three mountains are included, and the menu travels between them:
 
 - **Lake Louise**: 134 named runs, 10 rideable chairlifts and gondolas, and about four million trees placed where the 1 m canopy data says they stand.
@@ -7,6 +9,17 @@ A ski simulator for Apple silicon, built on open terrain data. Three mountains a
 - **Whistler Blackcomb**: both mountains, 371 named runs, 23 rideable lifts, five million trees, and the Peak 2 Peak Gondola, which crosses between them on ropes 434 m above the valley.
 
 Days and nights pass, sixty other skiers go about their own day, and loose snow behaves like a fluid, from the dust behind your skis to small avalanches.
+
+<table>
+  <tr>
+    <td><img src="images/crystal.jpg" alt="Kicking Horse"><br><sub>Kicking Horse — Eagle's Eye and Terminator Ridge</sub></td>
+    <td><img src="images/heaven.jpg" alt="Whistler Blackcomb"><br><sub>Whistler Blackcomb — Whistler from 7th Heaven</sub></td>
+  </tr>
+  <tr>
+    <td><img src="images/peak2peak.jpg" alt="Peak 2 Peak Gondola"><br><sub>Whistler Blackcomb — Peak 2 Peak Gondola</sub></td>
+    <td><img src="images/corduroy.jpg" alt="Lake Louise corduroy and gondola"><br><sub>Lake Louise — groomed corduroy and gondola</sub></td>
+  </tr>
+</table>
 
 ## Build and run
 
@@ -25,9 +38,13 @@ Every named run is timed as soon as you ski into it. Finish it for a medal, then
 
 Progress is saved in `~/Library/Application Support/OpenSki`. The file ending in `-people.txt` holds the clock and the other skiers; delete it while the game is closed to start them afresh.
 
+![Bubble chairlift at Lake Louise](images/chair.jpg)
+
 ### Day and night
 
 The clock runs ten times as fast as you ski, so a day and a night take 2.4 hours. The sun, the moon with its phases, and the stars move as they do over the real place. After dark you have a headlamp, and lodges and lift stations are lit. `[` and `]` turn the clock back and forward.
+
+![Dusk over Kicking Horse](images/dusk.jpg)
 
 ### Other skiers
 
@@ -39,11 +56,20 @@ Every turn throws powder that billows, hangs and drifts on the wind, even from a
 
 Deep snow on steep ground can also slide. In Valley inversion, Snowing and Storm weather, slopes above about 25 degrees that are not groomed, which means most black runs, can let go in small avalanches as you ski them. A slide pushes you along and a deep one takes you off your feet, so keep moving. The scars and debris stay until you quit.
 
+<img src="images/powder.jpg" alt="Powder turn above valley fog at Lake Louise" width="560">
+
 ### Rock and cornices
 
 Cliffs, ribs and loose outcrops are solid. Skis scrape over the low edge of a rock; ski into a bigger one at more than about 17 km/h and you fall. Named runs always have a clear way down between them.
 
 Cornices hang over the lee side of the ridges. You can ski out onto the roof and off the lip. Where a named run drops in, the lip has been skied down to a small step.
+
+<table>
+  <tr>
+    <td><img src="images/ribs.jpg" alt="Rock ribs at Kicking Horse"><br><sub>Purcell slate ribs and chutes — Kicking Horse</sub></td>
+    <td><img src="images/cornice.jpg" alt="Cornice and slate outcrops at Kicking Horse"><br><sub>Overhanging cornice and slate outcrops — Kicking Horse</sub></td>
+  </tr>
+</table>
 
 ### Controls
 
@@ -108,11 +134,12 @@ The names and their order along each ridge are from the resort's trail map. The 
 - **Rock and cornices** (`src/crags.h`, `src/render/cragmesh.h`): a map of how rocky each spot is comes from slope, ribs, sun and forest. There the surface is pushed outwards by broken blocks in four sizes, flattened along the beds: level grey limestone in the Rockies, rusty slate on edge in the Purcells, dark massive granite and greenstone on the coast. Snow settles on the ledges. Cornices are traced along crests where gentle ground breaks to steep, larger on the side away from the west wind, and swept into a roof, a lip and a hollow. The meshes, from 12 cm to 4 m between vertices, are built by background threads around the camera; the physics uses the same functions.
 - **Powder in the air** (`src/render/fluff.metal`): the air around the skier is simulated on the GPU as an incompressible fluid, on a 16 m grid of 12.5 cm cells inside a 38 m grid of 60 cm cells, both following the skier. Skis, bodies, falls, slides and wind stir it. It carries fine dust, which hangs and drifts in clouds, and heavier snow, which sinks and runs downhill in thin streams. Wind picks up loose snow in ribbons. The clouds are lit through their own depth and cast shadows. Beyond the grids, sprites stand in.
 - **People** (`src/people.h`): ways down are worked out from the mapped runs and lifts. Near you the regulars are full physical skiers; farther away they follow the same lines without the physics.
-- **Rendering** (`src/render`): Metal. Geometry-clipmap terrain, physically based sky lit by sun or moon, stars, ray-marched clouds and valley fog, heightfield shadows, GPU-culled trees with baked impostors, carved ski tracks, MetalFX upscaling.
+- **Rendering** (`src/render`): Metal. Geometry-clipmap terrain, physically based sky lit by sun or moon, stars, ray-marched clouds and valley fog, heightfield shadows, GPU-culled trees, carved ski tracks, MetalFX upscaling. A tree is a full mesh near by, a lighter one made of the same branches farther off, and beyond that a card with baked views of the full mesh, shaded by the same rules. While it changes from one to the next both are drawn, each in the pixels the other leaves out.
+- **Skier and lifts** (`src/skier.h`, `src/lifts.h`): the clothing, helmet, boots and bindings are distance functions, meshed once at start-up in three levels of detail; zips, seams, vents and ski graphics are drawn by the shader so that they stay sharp. Chairs, cabins, towers and terminals are built from bent tubes, turned wheels, padded boxes and drilled plates, also in three levels.
 
 ## Checking changes
 
-`tools/check.sh` builds, then runs everything in the first list below and prints only a summary and what went wrong. `WORLD=kickinghorse tools/check.sh` or `WORLD=whistlerblackcomb tools/check.sh` does it on another mountain. `SKIP_LOOP=1 tools/check.sh` leaves out the last three, which use the graphics card.
+`tools/check.sh` builds, then runs everything in the first list below and prints only a summary and what went wrong. `WORLD=kickinghorse tools/check.sh` or `WORLD=whistlerblackcomb tools/check.sh` does it on another mountain. `SKIP_LOOP=1 tools/check.sh` leaves out the last four, which use the graphics card.
 
 ```
 ./openski --handling           # turn radius, stopping, carving, skating, the delay from key press to turn, legs on rolls, powder
@@ -123,6 +150,7 @@ The names and their order along each ridge are from the resort's trail map. The 
 ./openski --people             # a day in the life of the other skiers, and their save file
 ./openski --selftest           # a scripted play-through: menus, race, lift, falls, night
 ./openski --fluffstrip         # powder in the air; fails if the fluid misbehaves
+./openski --treepop            # how suddenly trees change from one model to the next; fails if it can be seen
 ./openski --travel             # to every mountain in data/ and back, by the menu
 ```
 
@@ -132,6 +160,7 @@ These measure or draw something to look at. Pictures go to `build/`, or to the f
 ./openski --slides mountain    # the black runs of the resort, with and without moving snow
 ./openski --tour               # times nine demanding scenes against the 60 fps budget
 ./openski --photo larch chair  # high-quality stills: corduroy larch peaks powder chair, crystal cpr ribs cornice dusk, heaven aerial peak2peak rendezvous
+./openski --turntable helmet   # a model by itself: skier helmet goggles chair bubble gondola cabin tower lattice terminal (no name: all of them)
 ./openski --daystrip           # one view through a day and a night (--weather 0..5, --day 1..365)
 ./openski --slidestrip         # one slide from release to rest (--hour H, --cam 0 for the player's view)
 ./openski --fluffstrip --only "wind night"   # or groomed dusting powder stop streams sluff backlit
