@@ -34,7 +34,7 @@
         float4 fluff[2];        /* powder in the air, fine and coarse grid: first cell in x and z, cell size, 1 if in use */\
         float4 sluff;           /* window of the snow running along the ground, as fluff[0] was a frame ago */      \
         float4 region;          /* tree line, near-grid half size, tree data radius, tree draw distance */          \
-        float4 ground;          /* 1 if the near terrain was measured finely enough to show its own gullies; how much more snow far trees hold than a mix with pines */ \
+        float4 ground;          /* 1 if the near terrain was measured finely enough to show its own gullies; how much more snow far trees hold than a mix with pines; widest crown of a conifer and of a larch, in tree heights */ \
         float4 bed;             /* direction across the beds of the rock; w: its kind, see Bedrock */               \
         uint4 idx;              /* frame counter, noise seed, number of lamps, photo mode */                                  \
     };                                                                                                              \

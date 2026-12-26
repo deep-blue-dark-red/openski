@@ -14,7 +14,7 @@ struct Look { float exposure = 0 /* 0 = automatic */, ev = 0, contrast = 1.18f, 
 struct Camera { vec3 pos, fwd = vec3(0, 0, -1), up = vec3(0, 1, 0); float fovy = .8f, aperture = 0, focus = 10; float nearZ = .12f; };
 
 enum { BONES = 26 };
-struct Actor { mat4 bone[BONES], prev[BONES]; vec4 tint[8]; };     // tint: jacket, pants, helmet, gloves, boots, skis, accent, lens
+struct Actor { mat4 bone[BONES], prev[BONES]; vec4 tint[8]; bool headless = false; }; // tint: jacket, pants, helmet, gloves, boots, skis, accent, lens; headless: seen from inside, so head and trunk are only in the shadow
 struct Object { int mesh; mat4 m, prev; vec4 tint = vec4(1, 1, 1, 0); };
 struct ParticleCPU { vec3 p; float size; vec3 v; float life; float alpha, seed, kind, age; };
 struct TrackSplat { float x0, z0, x1, z1, half, depth, berm, soft; };
@@ -48,7 +48,7 @@ struct Renderer {
     void rest(); ~Renderer() { rest(); }                 // stops background work; call before the world goes away
     void travel(World& w);                              // another mountain in the same window; meshes and skins must be added again
     void resize(int outw, int outh);                    // headless only: change the image size without reloading anything
-    int addMesh(const MeshData& m); void markGlass(int mesh); void clearTracks(); void setSkin(const SkinData& s, int lod = 0); const Glyph& glyph(int font, int ch); float fontAscent(int font);
+    int addMesh(const MeshData& m); void addLod(int mesh, const MeshData& m); /* the next coarser version of a mesh, drawn when it is small on the screen */ void markGlass(int mesh); void clearTracks(); void setSkin(const SkinData& s, int lod = 0); const Glyph& glyph(int font, int ch); float fontAscent(int font);
     bool poll(Input& in);                               // pumps window events; false once the window is closed
     void captureMouse(bool on); void toggleFullscreen();
     void frame(Scene& s);                               // one real-time frame, presented to the window (or offscreen when headless)
@@ -56,6 +56,7 @@ struct Renderer {
     void setProfile(bool on); std::string profileReport(); // time every pass separately (slows the frame down)
     FluffStats fluffStats(int level);                   // reads the air back; slow, for checks
     std::string cragReport();                           // how the streaming of rock and cornices keeps up
+    float fixDetail = 0; int onlyLod = -1; void rewind();  // for checks: hold the level of detail (0 = steer it by frame time); draw every tree as 0 full, 1 light, 2 picture; start the frame count, and so all noise, again
     void settle();                                      // adapt the exposure at once instead of over a second
     std::vector<u8> readback();                         // last real-time frame
 };

@@ -51,7 +51,7 @@ inline float farShadow(constant Terrain& T, float3 w, bool useNear) { float2 m =
 // ---- atmosphere (Hillaire 2020), kilometres ----
 constant float RG = 6361.2, RT = 6460;
 struct Med { float3 sca, ext; float ray, mie; };
-inline Med medium(float r, float mieScale) { float h = max(0., r - 6360); Med m; float3 ray = float3(5.802, 13.558, 33.1) * 1e-3 * exp(-h / 8.); float mi = exp(-(h - 1.2) / 1.3) * mieScale; float ms = 3.996e-3 * mi; m.ray = ray.y; m.mie = ms; float3 oz = float3(.650, 1.881, .085) * 1e-3 * max(0., 1 - abs(h - 25) / 15); m.sca = ray + ms; m.ext = ray + ms * 1.11 + oz; return m; }
+inline Med medium(float r, float mieScale) { float h = max(0., r - 6360); Med m; float3 ray = float3(5.802, 13.558, 33.1) * 1e-3 * exp(-h / 8.); float mi = exp(-(h - 1.2) / 1.3) * mieScale; float ms = 3.996e-3 * mi; m.ray = ray.y; m.mie = ms; /* ozone as a display's broad red, green and blue see it; the usual figures are for 680 nm, where it hardly absorbs, and turn dusk purple */ float3 oz = float3(2.05, 1.80, .13) * 1e-3 * max(0., 1 - abs(h - 25) / 15); m.sca = ray + ms; m.ext = ray + ms * 1.11 + oz; return m; }
 inline float raySphere(float3 o, float3 d, float R) { float b = dot(o, d), c = dot(o, o) - R * R, q = b * b - c; if (q < 0) return -1; q = sqrt(q); return -b - q > 0 ? -b - q : -b + q; }
 inline float2 transUV(float r, float mu) { float H = sqrt(RT * RT - RG * RG), rho = sqrt(max(0., r * r - RG * RG)), d = max(0., -r * mu + sqrt(max(0., r * r * (mu * mu - 1) + RT * RT))), dm = RT - r, dM = rho + H; return float2((d - dm) / (dM - dm), rho / H); }
 inline float3 transmittance(texture2d<float> t, float r, float mu) { return t.sample(sLin, transUV(clamp(r, RG, RT), mu), level(0)).xyz; }

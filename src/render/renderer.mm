@@ -53,8 +53,8 @@ typedef id<MTLTexture> TexP; typedef id<MTLBuffer> BufP; typedef id<MTLComputePi
 @class SkiView;
 static Input* gIn = nullptr;
 
-struct Mesh { BufP v, i; u32 n = 0; vec3 c; float rad = 0; };
-static const int TREE_KINDS = 3, TREE_VARS = 2, IMP_N = 8, IMP_PX = 256;
+struct Mesh { BufP v, i; u32 n = 0; vec3 c; float rad = 0; struct Lod { BufP v, i; u32 n; }; std::vector<Lod> lod; u32 solid = 0; /* trees: indices before the snow pillows, enough for a shadow */ };
+static const int TREE_KINDS = 3, TREE_VARS = 2, IMP_N = 8, IMP_W = 192, IMP_H = 384;
 
 struct Renderer::Impl {
     id<MTLDevice> dev; id<MTLCommandQueue> q; id<MTLResidencySet> res; NSWindow* win = nil; CAMetalLayer* layer = nil; SkiView* view = nil; dispatch_semaphore_t sem = dispatch_semaphore_create(2);
