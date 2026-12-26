@@ -102,7 +102,7 @@ The names and their order along each ridge are from the resort's trail map. The 
 
 ## How it works
 
-- **Snow and skis** (`src/physics.h`): 2 kHz simulation. Each ski is sampled at 17 points against a layered snowpack that compacts, planes and shears. Carving and skidding both come out of slip along the bent sidecut. The skier is an inverted pendulum on two legs of limited strength, with an expert's timing: a turn bites about 0.3 s after the key and reverses as quickly.
+- **Snow and skis** (`src/physics.h`): 2 kHz simulation. Each ski is sampled at 17 points against a layered snowpack that compacts, planes and shears. Carving and skidding both come out of slip along the bent sidecut. The skier is an inverted pendulum on two legs of limited strength, with an expert's timing: a turn bites about 0.3 s after the key and reverses as quickly. The legs fold over crests and reach into hollows seen about half a second ahead, so the body stays quiet and the skis stay on the snow; a landing is spread over all the bend the knees have. In powder the skis ride higher the faster they go.
 - **Falls**: a 13-joint body at 960 Hz with inelastic contact. Skis release above 20 km/h.
 - **Slides** (`src/powder.h`): snow is held by friction and cohesion until a ski overloads it; the crack spreads from cell to cell, and the released snow runs as a depth-averaged granular flow (0.3 m grid, Coulomb friction with Voellmy drag) that picks up and drops snow, pushes skiers, raises a powder cloud and leaves its track. Only disturbed ground is stored.
 - **Rock and cornices** (`src/crags.h`, `src/render/cragmesh.h`): a map of how rocky each spot is comes from slope, ribs, sun and forest. There the surface is pushed outwards by broken blocks in four sizes, flattened along the beds: level grey limestone in the Rockies, rusty slate on edge in the Purcells, dark massive granite and greenstone on the coast. Snow settles on the ledges. Cornices are traced along crests where gentle ground breaks to steep, larger on the side away from the west wind, and swept into a roof, a lip and a hollow. The meshes, from 12 cm to 4 m between vertices, are built by background threads around the camera; the physics uses the same functions.
@@ -115,7 +115,7 @@ The names and their order along each ridge are from the resort's trail map. The 
 `tools/check.sh` builds, then runs everything in the first list below and prints only a summary and what went wrong. `WORLD=kickinghorse tools/check.sh` or `WORLD=whistlerblackcomb tools/check.sh` does it on another mountain. `SKIP_LOOP=1 tools/check.sh` leaves out the last three, which use the graphics card.
 
 ```
-./openski --handling           # turn radius, stopping, carving, skating, and the delay from key press to turn
+./openski --handling           # turn radius, stopping, carving, skating, the delay from key press to turn, legs on rolls, powder
 ./openski --bots 24            # racing bots on 24 courses: times, medals, and the cause of every fall
 ./openski --falls              # 24 falls (or --falls 480): a falling body never gains energy, slides and stops
 ./openski --crags              # cornices can be skied off, rocks stop you, runs are clear of them, and what is drawn is what you hit
