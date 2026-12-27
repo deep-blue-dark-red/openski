@@ -151,10 +151,10 @@ struct Rng { u32 s; explicit Rng(u32 seed = 1) : s(hashu(seed + 0x9E3779B9U)) {}
     float f() { return (next() >> 8) * (1.f / 16777216.f); } float range(float a, float b) { return a + (b - a) * f(); }
     float gauss() { float u = std::max(1e-7f, f()), v = f(); return std::sqrt(-2 * std::log(u)) * std::cos(TAU * v); } };
 
-// gradient noise, optional integer period (0 = none), returns about -1..1
-static float gnoise(float x, float y, u32 seed = 0, int per = 0) {
+// gradient noise, optional integer period (0 = none; perY where the two axes differ), returns about -1..1
+static float gnoise(float x, float y, u32 seed = 0, int per = 0, int perY = 0) { if (!perY) perY = per;
     float fx = std::floor(x), fy = std::floor(y); int ix = (int)fx, iy = (int)fy; float dx = x - fx, dy = y - fy;
-    auto g = [&](int i, int j, float a, float b) { int cx = ix + i, cy = iy + j; if (per) { cx = ((cx % per) + per) % per; cy = ((cy % per) + per) % per; }
+    auto g = [&](int i, int j, float a, float b) { int cx = ix + i, cy = iy + j; if (per) { cx = ((cx % per) + per) % per; cy = ((cy % perY) + perY) % perY; }
         float t = hash01(cx, cy, seed) * TAU; return std::cos(t) * a + std::sin(t) * b; };
     float u = dx * dx * dx * (dx * (dx * 6 - 15) + 10), v = dy * dy * dy * (dy * (dy * 6 - 15) + 10);
     float a = lerpf(g(0, 0, dx, dy), g(1, 0, dx - 1, dy), u), b = lerpf(g(0, 1, dx, dy - 1), g(1, 1, dx - 1, dy - 1), u); return lerpf(a, b, v) * 1.45f; }

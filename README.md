@@ -129,6 +129,7 @@ The names and their order along each ridge are from the resort's trail map. The 
 ## How it works
 
 - **Snow and skis** (`src/physics.h`): 2 kHz simulation. Each ski is sampled at 17 points against a layered snowpack that compacts, planes and shears. Carving and skidding both come out of slip along the bent sidecut. The skier is an inverted pendulum on two legs of limited strength, with an expert's timing: a turn bites about 0.3 s after the key and reverses as quickly. The legs fold over crests and reach into hollows seen about half a second ahead, so the body stays quiet and the skis stay on the snow; a landing is spread over all the bend the knees have. In powder the skis ride higher the faster they go.
+- **Snow surface** (`relief` in `src/world.h`, `src/render/terrain.metal`): drifts, chop and bumps are one function, which the skis feel and the shader draws. Bumps stand at fixed scattered places and only their shape turns with the slope. Corduroy follows the groomer's path; its ridges and their shade are averaged over what each pixel covers, by formula, so that they fade out with distance instead of making patterns.
 - **Falls**: a 13-joint body at 960 Hz with inelastic contact. Skis release above 20 km/h.
 - **Slides** (`src/powder.h`): snow is held by friction and cohesion until a ski overloads it; the crack spreads from cell to cell, and the released snow runs as a depth-averaged granular flow (0.3 m grid, Coulomb friction with Voellmy drag) that picks up and drops snow, pushes skiers, raises a powder cloud and leaves its track. Only disturbed ground is stored.
 - **Rock and cornices** (`src/crags.h`, `src/render/cragmesh.h`): a map of how rocky each spot is comes from slope, ribs, sun and forest. There the surface is pushed outwards by broken blocks in four sizes, flattened along the beds: level grey limestone in the Rockies, rusty slate on edge in the Purcells, dark massive granite and greenstone on the coast. Snow settles on the ledges. Cornices are traced along crests where gentle ground breaks to steep, larger on the side away from the west wind, and swept into a roof, a lip and a hollow. The meshes, from 12 cm to 4 m between vertices, are built by background threads around the camera; the physics uses the same functions.
@@ -162,6 +163,7 @@ These measure or draw something to look at. Pictures go to `build/`, or to the f
 ./openski --photo larch chair  # high-quality stills: corduroy larch peaks powder chair, crystal cpr ribs cornice dusk, heaven aerial peak2peak rendezvous
 ./openski --turntable helmet   # a model by itself: skier helmet goggles chair bubble gondola cabin tower lattice terminal (no name: all of them)
 ./openski --daystrip           # one view through a day and a night (--weather 0..5, --day 1..365)
+./openski --snowstrip          # the snow surface as the player sees it, groomed and not (--only "groomed ungroomed", or --run "Quasar,Piccolo" --at 0.35 --weather 0..5 --cam 0..3)
 ./openski --slidestrip         # one slide from release to rest (--hour H, --cam 0 for the player's view)
 ./openski --fluffstrip --only "wind night"   # or groomed dusting powder stop streams sluff backlit
 ```

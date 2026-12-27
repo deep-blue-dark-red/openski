@@ -43,8 +43,11 @@ inline float nearWeight(float2 p) { float d = 2048 * NEAR_CELL - max(abs(p.x), a
 inline float midWeight(float2 p) { float d = 2048 * MID_CELL - max(abs(p.x), abs(p.y)); return smoothstep(60., 1200., d); }
 inline float terrainH(constant Terrain& T, float2 p, float cell) { float k = nearWeight(p), m = midWeight(p), h = 0; if (m < 1) h = T.hOuter.sample(sLin, uvOuter(p), level(log2(max(cell / OUT_CELL, 1.)))).x; if (m > 0 && k < 1) h = mix(h, T.hMid.sample(sLin, uvMid(p), level(log2(max(cell / MID_CELL, 1.)))).x, m);
     if (k > 0) { float a = cell < 2 ? cubicTex(T.hNear, uvNear(p), 4096) : T.hNear.sample(sLin, uvNear(p), level(log2(max(cell / NEAR_CELL, 1.)))).x; h = mix(h, a, k); } return h; }
-inline float mogulField(float2 q) { float a = cos(q.x) * cos(q.y * .5), b = cos(q.x + PI_) * cos(q.y * .5 + PI_ / 2); return max(a * a, b * b) * 1.25 - .55; }
-inline float mogulH(constant Terrain& T, float2 p, float2 dir) { float s = dot(dir, p), l = -dir.y * p.x + dir.x * p.y; float w = T.tile0.sample(sRep, p * .37 / 24, level(0)).x; return mogulField(float2(l * TAU_ / 7.2 + w * 1.6, s * TAU_ / 4.6 + w * 1.2)) * .42; }
+// Bumps of full size on ungroomed runs: height, and its slope. d: the way down, as the mask holds it. Must match World::bumps(), which says why they stand at fixed places.
+inline float3 bumps(float2 p, float2 d) { const float C = 3.1, K = 3.2; float n = length(d), sure = sat(n * 2 - .3), a = mix(.30, .19, sure), b = mix(.30, .42, sure), sum = 0; float2 g = 0; d = n > 1e-4 ? d / n : float2(1, 0); int2 c = int2(floor(p / C));
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { int2 q = c + int2(i, j); uint h = hash2i(q, 811); float2 e = p - (float2(q) + .5 + (float2(h & 2047, h >> 11 & 2047) / 2047. - .5) * .55) * C; float l = dot(e, d), w = e.y * d.x - e.x * d.y, k = exp(-K * (l * l * a + w * w * b - .45 * float(h >> 22) / 1023.)); sum += k; g -= k * 2 * (d * (l * a) + float2(-d.y, d.x) * (w * b)); }
+    return .42 * float3(log(sum) / K + .13, g / sum); }
+inline float bumpSize(constant Frame& F, float mask) { return mask * (1 - .4 * sat(F.snow.x * 3)); } // new snow fills the troughs
 // Fraction of the sun's disc that clears the terrain (and far tree canopy) at a point. Maps hold the shadow heights cast by the disc's lower and upper edges.
 inline float farShadow(constant Terrain& T, float3 w, bool useNear) { float2 m = T.shadowMid.sample(sLin, uvMid(w.xz), level(0)).xy; float s = sat((w.y - m.y + 3) / max(m.x - m.y, 5.)); float k = nearWeight(w.xz); if (useNear && k > 0) { float2 n = T.shadowNear.sample(sLin, uvNear(w.xz), level(0)).xy; s = min(s, mix(1., sat((w.y - n.y + .6) / max(n.x - n.y, 1.2)), k)); } return s; }
 
