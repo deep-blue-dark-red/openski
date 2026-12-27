@@ -21,6 +21,7 @@
 #include <thread>
 #include <unordered_map>
 #include <vector>
+#include <dispatch/dispatch.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -168,6 +169,9 @@ static void parallelFor(int n, const std::function<void(int)>& f, int threads = 
     std::atomic<int> next(0); std::vector<std::thread> th; std::exception_ptr err; std::mutex mu;
     for (int t = 0; t < T; t++) th.emplace_back([&] { try { for (int i; (i = next++) < n;) f(i); } catch (...) { std::lock_guard<std::mutex> l(mu); err = std::current_exception(); next = n; } });
     for (auto& t : th) t.join(); if (err) std::rethrow_exception(err); }
+
+// The same for short jobs inside a frame: threads that are waiting already, and never more than a few of them
+template <class F> static void shareOut(int n, int least /* jobs worth a thread */, const F& f) { int T = std::min(6, n / std::max(1, least)); if (T <= 1) { for (int i = 0; i < n; i++) f(i); return; } struct Ctx { const F* f; int n, T; } c{&f, n, T}; dispatch_apply_f(T, DISPATCH_APPLY_AUTO, &c, [](void* p, size_t k) { Ctx& c = *(Ctx*)p; for (int i = (int)k; i < c.n; i += c.T) (*c.f)(i); }); }
 
 static double nowSec() { using namespace std::chrono; static auto t0 = steady_clock::now(); return duration<double>(steady_clock::now() - t0).count(); }
 

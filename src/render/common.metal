@@ -68,12 +68,15 @@ inline float duskLift(constant Frame& F) { return 1 + 90 * sq(sat((-F.solar.y - 
 // The sky table holds two skies one above the other: lit by the sun, and lit by the moon. Starlight and airglow never quite go out.
 inline float3 skyRadiance(texture2d<float> lut, float3 d, constant Frame& F) { float r = 6360 + max(F.cam.y, 1300.) * 1e-3, H = lut.get_height() * .5; float2 a = skyUV(d, F.solar.xyz, r); float3 c = lut.sample(sLin, float2(a.x, clamp(a.y * H, .5, H - .5) / (2 * H)), level(0)).xyz; if (F.moon.w > 0) { a = skyUV(d, F.moon.xyz, r); c += lut.sample(sLin, float2(a.x, (H + clamp(a.y * H, .5, H - .5)) / (2 * H)), level(0)).xyz; } return c + F.key.w * float3(.0009, .0013, .0021); }
 // ---- grids of powder in the air (fluff.metal) ----
-constant int2 FGRID[2] = {int2(128, 24), int2(64, 24)}; /* cells across, cells high */ constant float DUST_FALL = .22, SNOW_FALL = 1.1; // m/s
+constant int2 FGRID[3] = {int2(128, 24), int2(64, 24), int2(64, 24)}; /* cells across, cells high */ constant float DUST_FALL = .22, SNOW_FALL = 1.1; // m/s
+constant float FLOW_SPAN = 307.2; // m, the map of moving snow before it repeats: PowderPatch::WINDOW blocks
 constexpr sampler sWin(filter::linear, mip_filter::linear, s_address::repeat, t_address::clamp_to_edge, r_address::repeat);
 inline int2 fluffCell(uint2 p, int2 o, int n) { return o + ((int2(p) - o) & (n - 1)); }
 inline float3 fluffUV(float3 g, int2 o, int2 n) { return float3((g.x + float(o.x & (n.x - 1))) / n.x, g.y / n.y, (g.z + float(o.y & (n.x - 1))) / n.x); } // g: cells from the corner of the window
 inline bool fluffIn(float2 g, int n) { return all(g > .5) && all(g < n - .5); }
 constexpr sampler sWin2(filter::linear, address::repeat);
+// How much a grid counts at a place, 0 at its edge and 1 well inside: what it shows gives way to the next coarser one over this band, and the coarsest fades out. g: cells from the corner, y: cells above the snow
+inline float fluffWeight(int l, float2 g, float y) { const float n = FGRID[l].x, top = FGRID[l].y; float2 e = min(g, n - g); return smoothstep(l == 2 ? 2. : 4., l == 2 ? 16. : n * .24, min(e.x, e.y)) * (1 - smoothstep(top - 9, top - 2, y)); }
 inline float4 fluffGround(texture2d<float> G, float2 g, int2 o, int n) { return G.sample(sWin2, (g + float2(o & (n - 1))) / n, level(0)); }
 // Light from the headlamp and from lamps on buildings and lifts, falling on a surface (n = 0: on something without one, like a snowflake)
 inline float3 lampLight(constant Frame& F, float3 rel, float3 n) { float3 s = 0; for (uint i = 0; i < F.idx.z; i++) { float3 q = F.lampP[i].xyz - rel; float d2 = dot(q, q); if (d2 > 14400) continue; q *= rsqrt(d2 + 1e-4); float edge = F.lampD[i].w, cone = edge > -1 ? sq(sat((dot(-q, F.lampD[i].xyz) - edge) / (1 - edge))) * 1.4 : 1; float nl = any(n != 0) ? sat(dot(n, q) * .85 + .15) : .5; s += (i == 0 ? float3(1, .96, .88) : float3(1, .70, .38)) * (F.lampP[i].w * cone * nl / (d2 + 4) * sat(1 - d2 / 14400)); } return s; }

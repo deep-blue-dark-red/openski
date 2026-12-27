@@ -18,7 +18,7 @@ struct Actor { mat4 bone[BONES], prev[BONES]; vec4 tint[8]; bool headless = fals
 struct Object { int mesh; mat4 m, prev; vec4 tint = vec4(1, 1, 1, 0); };
 struct ParticleCPU { vec3 p; float size; vec3 v; float life; float alpha, seed, kind, age; };
 struct TrackSplat { float x0, z0, x1, z1, half, depth, berm, soft; };
-struct PowderPatch { static constexpr int N = 16, WINDOW = 64 /* blocks across the map, which wraps around */; static constexpr float CELL = .3f; float v[N * N * 2]; }; // change in snow height, how churned up it is
+struct PowderPatch { static constexpr int N = 16, WINDOW = 64 /* blocks across the map, which wraps around */; static constexpr float CELL = .3f; static constexpr int RUN = 4; float v[N * N * 2]; float run[RUN * RUN * 4] = {}; }; // change in snow height, how churned up it is; and the snow in motion on 1.2 m cells: depth, depth times velocity, how ragged it is
 struct UIVertex { float x, y, u, v; u32 col; };
 struct Glyph { float u0, v0, u1, v1, w, h, ox, oy, adv; };
 
@@ -29,7 +29,7 @@ struct Lamp { vec3 p; float power = 0; vec3 dir = vec3(0, -1, 0); float cone = -
 struct Scene {
     Camera cam; vec3 sun = vec3(0, 1, 0); float time = 0; vec3 moon = vec3(0, -1, 0); float moonlight = 0, sidereal = 0, latitude = .9f; std::vector<Lamp> lamps; // moonlight: strength of the full moon, 0 = no night sky
     Weather wx; Look look; vec3 focusPoint; // track maps are centred here
-    std::vector<Object> objects; std::vector<Actor> actors; std::vector<ParticleCPU> particles; std::vector<TrackSplat> tracks; std::unordered_map<int, PowderPatch> powder; vec2 powderAt; bool slid = false; std::vector<FluffSource> fluff; vec3 fluffAt; float dt = 0; // tracks: new since last frame; powder: changed blocks by map slot
+    std::vector<Object> objects; std::vector<Actor> actors; std::vector<ParticleCPU> particles; std::vector<TrackSplat> tracks; std::unordered_map<int, PowderPatch> powder; vec2 powderAt; bool slid = false; std::vector<FluffSource> fluff; vec3 fluffAt; bool windy = false, sliding = false; /* the widest grid of air is needed: snow drifts, or a slide throws it up */ float dt = 0; // tracks: new since last frame; powder: changed blocks by map slot
     std::vector<UIVertex> ui; bool cut = false;                    // cut: camera jumped, drop history
 };
 struct MeshData { struct V { float p[3]; u32 n; float u, v; u32 col, mat; }; std::vector<V> v; std::vector<u32> i;

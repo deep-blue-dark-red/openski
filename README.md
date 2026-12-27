@@ -8,7 +8,7 @@ A ski simulator for Apple silicon, built on open terrain data. Three mountains a
 - **Kicking Horse**: 115 named runs, most of them the chutes that drop off its ridges, 4 rideable lifts, and ground and trees measured by lidar.
 - **Whistler Blackcomb**: both mountains, 371 named runs, 23 rideable lifts, five million trees, and the Peak 2 Peak Gondola, which crosses between them on ropes 434 m above the valley.
 
-Days and nights pass, sixty other skiers go about their own day, and loose snow behaves like a fluid, from the dust behind your skis to small avalanches.
+Days and nights pass, sixty other skiers go about their own day, and loose snow behaves like a fluid, from the dust behind your skis to avalanches that take a whole slope.
 
 <table>
   <tr>
@@ -54,7 +54,7 @@ Sixty regulars live on the mountain, each with a name, a pace and a taste in run
 
 Every turn throws powder that billows, hangs and drifts on the wind, even from a groomed run. Heavier snow runs downhill beside your tracks in thin streams, and strong wind lifts ribbons of it off the ground.
 
-Deep snow on steep ground can also slide. In Valley inversion, Snowing and Storm weather, slopes above about 25 degrees that are not groomed, which means most black runs, can let go in small avalanches as you ski them. A slide pushes you along and a deep one takes you off your feet, so keep moving. The scars and debris stay until you quit.
+Deep snow on steep ground can also slide. In Valley inversion, Snowing and Storm weather, slopes above about 25 degrees that are not groomed, which means most black runs, can let go as you ski them. Most slides are small. Where deep snow lies on one unbroken weak layer, the crack runs on and a whole slope goes: up to about 2,000 cubic metres, under a cloud of powder. That happens mostly in Storm weather. A slide pushes you along and a deep one takes you off your feet, so ski out to the side and keep moving. The scars and debris stay until you quit.
 
 <img src="images/powder.jpg" alt="Powder turn above valley fog at Lake Louise" width="560">
 
@@ -131,9 +131,9 @@ The names and their order along each ridge are from the resort's trail map. The 
 - **Snow and skis** (`src/physics.h`): 2 kHz simulation. Each ski is sampled at 17 points against a layered snowpack that compacts, planes and shears. Carving and skidding both come out of slip along the bent sidecut. The skier is an inverted pendulum on two legs of limited strength, with an expert's timing: a turn bites about 0.3 s after the key and reverses as quickly. The legs fold over crests and reach into hollows seen about half a second ahead, so the body stays quiet and the skis stay on the snow; a landing is spread over all the bend the knees have. In powder the skis ride higher the faster they go.
 - **Snow surface** (`relief` in `src/world.h`, `src/render/terrain.metal`): drifts, chop and bumps are one function, which the skis feel and the shader draws. Bumps stand at fixed scattered places and only their shape turns with the slope. Corduroy follows the groomer's path; its ridges and their shade are averaged over what each pixel covers, by formula, so that they fade out with distance instead of making patterns.
 - **Falls**: a 13-joint body at 960 Hz with inelastic contact. Skis release above 20 km/h.
-- **Slides** (`src/powder.h`): snow is held by friction and cohesion until a ski overloads it; the crack spreads from cell to cell, and the released snow runs as a depth-averaged granular flow (0.3 m grid, Coulomb friction with Voellmy drag) that picks up and drops snow, pushes skiers, raises a powder cloud and leaves its track. Only disturbed ground is stored.
+- **Slides** (`src/powder.h`): snow is held by friction and cohesion until a ski overloads it; the crack spreads from cell to cell, far where the slab is deep and the weak layer unbroken, and the released snow runs as a depth-averaged granular flow (0.3 m grid, Coulomb friction with Voellmy drag, both lower in deep fast flows) that picks up and drops snow, pushes skiers, tears the air along with it and leaves its track. Only disturbed ground is stored.
 - **Rock and cornices** (`src/crags.h`, `src/render/cragmesh.h`): a map of how rocky each spot is comes from slope, ribs, sun and forest. There the surface is pushed outwards by broken blocks in four sizes, flattened along the beds: level grey limestone in the Rockies, rusty slate on edge in the Purcells, dark massive granite and greenstone on the coast. Snow settles on the ledges. Cornices are traced along crests where gentle ground breaks to steep, larger on the side away from the west wind, and swept into a roof, a lip and a hollow. The meshes, from 12 cm to 4 m between vertices, are built by background threads around the camera; the physics uses the same functions.
-- **Powder in the air** (`src/render/fluff.metal`): the air around the skier is simulated on the GPU as an incompressible fluid, on a 16 m grid of 12.5 cm cells inside a 38 m grid of 60 cm cells, both following the skier. Skis, bodies, falls, slides and wind stir it. It carries fine dust, which hangs and drifts in clouds, and heavier snow, which sinks and runs downhill in thin streams. Wind picks up loose snow in ribbons. The clouds are lit through their own depth and cast shadows. Beyond the grids, sprites stand in.
+- **Powder in the air** (`src/render/fluff.metal`): the air around the skier is simulated on the GPU as an incompressible fluid, on three nested grids that follow the skier: 16 m across in 12.5 cm cells, 38 m in 60 cm cells and 154 m in 2.4 m cells. Each takes from the next what crosses its border, and gives way to it gradually, so no edge shows. Skis, bodies, falls, slides and wind stir it. It carries fine dust, which hangs and drifts in clouds, and heavier snow, which sinks and runs downhill in thin streams. Wind picks up loose snow in ribbons. In a hard stop the skis throw a curtain of loose lumps ahead and upwards; the air slows them, they crumble into powder, and the skier brakes into it. A slide drives the air over it and sheds powder where it is fast and ragged. The clouds are lit through their own depth and cast shadows. Beyond the grids, sprites stand in.
 - **People** (`src/people.h`): ways down are worked out from the mapped runs and lifts. Near you the regulars are full physical skiers; farther away they follow the same lines without the physics.
 - **Rendering** (`src/render`): Metal. Geometry-clipmap terrain, physically based sky lit by sun or moon, stars, ray-marched clouds and valley fog, heightfield shadows, GPU-culled trees, carved ski tracks, MetalFX upscaling. A tree is a full mesh near by, a lighter one made of the same branches farther off, and beyond that a card with baked views of the full mesh, shaded by the same rules. While it changes from one to the next both are drawn, each in the pixels the other leaves out.
 - **Skier and lifts** (`src/skier.h`, `src/lifts.h`): the clothing, helmet, boots and bindings are distance functions, meshed once at start-up in three levels of detail; zips, seams, vents and ski graphics are drawn by the shader so that they stay sharp. Chairs, cabins, towers and terminals are built from bent tubes, turned wheels, padded boxes and drilled plates, also in three levels.
@@ -151,6 +151,7 @@ The names and their order along each ridge are from the resort's trail map. The 
 ./openski --people             # a day in the life of the other skiers, and their save file
 ./openski --selftest           # a scripted play-through: menus, race, lift, falls, night
 ./openski --fluffstrip         # powder in the air; fails if the fluid misbehaves
+./openski --seams              # from above: fails if the edge of a powder grid shows in the picture (--only "calm breeze wind gale stop")
 ./openski --treepop            # how suddenly trees change from one model to the next; fails if it can be seen
 ./openski --travel             # to every mountain in data/ and back, by the menu
 ```
@@ -164,8 +165,8 @@ These measure or draw something to look at. Pictures go to `build/`, or to the f
 ./openski --turntable helmet   # a model by itself: skier helmet goggles chair bubble gondola cabin tower lattice terminal (no name: all of them)
 ./openski --daystrip           # one view through a day and a night (--weather 0..5, --day 1..365)
 ./openski --snowstrip          # the snow surface as the player sees it, groomed and not (--only "groomed ungroomed", or --run "Quasar,Piccolo" --at 0.35 --weather 0..5 --cam 0..3)
-./openski --slidestrip         # one slide from release to rest (--hour H, --cam 0 for the player's view)
-./openski --fluffstrip --only "wind night"   # or groomed dusting powder stop streams sluff backlit
+./openski --slidestrip         # one slide from release to rest (--hour H, --cam 0 for the player's view, 2 from far off, --least 400 for a big one, --full at the size of the game)
+./openski --fluffstrip --only "wind night"   # or groomed dusting powder stop brake streams sluff backlit
 ```
 
 Run one that draws at a time: several at once can bring the machine to a halt.
