@@ -1,6 +1,7 @@
 openski
 build/
 build-detail/
+dist/
 examples/lakelouise/
 examples/kickinghorse/
 examples/whistlerblackcomb/

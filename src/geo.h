@@ -54,7 +54,7 @@ static int runCurl(std::vector<std::string> args) {
     std::vector<char*> a; for (auto& s : args) a.push_back(&s[0]); a.push_back(nullptr); pid_t pid; if (posix_spawn(&pid, "/usr/bin/curl", nullptr, nullptr, a.data(), environ)) return -1; int st = 0; waitpid(pid, &st, 0); return WIFEXITED(st) ? WEXITSTATUS(st) : -1; }
 static std::string tempPath() { static std::atomic<int> k(0); const char* t = getenv("TMPDIR"); return strf("%s/skiimport_%d_%d", t ? t : "/tmp", (int)getpid(), k++); }
 // Every response is kept on disk, keyed by URL + range + body, so repeating an import costs no network traffic.
-static std::string cacheDir() { static std::string d = [] { const char* h = getenv("HOME"); std::string p = std::string(h ? h : "/tmp") + "/Library/Caches/ski-terrain-importer"; makeDirs(p); return p; }(); return d; }
+static std::string cacheDir() { static std::string d = [] { std::string p = homeDir() + "/Library/Caches/ski-terrain-importer"; makeDirs(p); return p; }(); return d; }
 static std::vector<u8> httpFetch(const std::string& url, u64 a, u64 b, int maxTime, const std::string& postBody);
 static std::vector<u8> httpGet(const std::string& url, u64 a = 0, u64 b = 0, int maxTime = 60, const std::string& postBody = "") {
     std::string k = url + strf("|%llu-%llu|", a, b) + postBody; u64 h = 1469598103934665603ull; for (unsigned char c : k) h = (h ^ c) * 1099511628211ull; std::string p = cacheDir() + strf("/%016llx-%zx", h, k.size());

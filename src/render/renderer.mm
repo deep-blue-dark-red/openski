@@ -51,7 +51,9 @@ struct Tex { id<MTLTexture> t = nil; };
 typedef id<MTLTexture> TexP; typedef id<MTLBuffer> BufP; typedef id<MTLComputePipelineState> CP; typedef id<MTLRenderPipelineState> RP;
 
 @class SkiView;
-static Input* gIn = nullptr;
+static Input* gIn = nullptr; static std::function<void()> gAtQuit;
+// The icon for when the program is started by itself; OpenSki.app has its own copy. Made by tools/icon.swift
+asm(".section __TEXT,__icon\n.incbin \"src/icon.icns\"\n.text");
 
 struct Mesh { BufP v, i; u32 n = 0; vec3 c; float rad = 0; struct Lod { BufP v, i; u32 n; }; std::vector<Lod> lod; u32 solid = 0; /* trees: indices before the snow pillows, enough for a shadow */ };
 static const int TREE_KINDS = 3, TREE_VARS = 2, IMP_N = 8, IMP_W = 192, IMP_H = 384;

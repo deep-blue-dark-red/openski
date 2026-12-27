@@ -5,7 +5,7 @@
 //   trees        single trees from the lidar where there is some; elsewhere placed where the Meta / WRI 1 m canopy height says the canopy is
 //   land cover   ESA WorldCover 10 m
 //   resort       OpenStreetMap: pistes, lifts, pylons, buildings, roads, water, glaciers, peaks
-//   extra runs   data/NAME.runs, if there is one: names for unnamed lines, and runs traced down the terrain (see readRuns)
+//   extra runs   NAME.runs beside the world file, if there is one: names for unnamed lines, and runs traced down the terrain (see readRuns)
 #pragma once
 #include "geo.h"
 #include <set>

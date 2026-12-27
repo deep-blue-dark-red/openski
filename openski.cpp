@@ -9,6 +9,9 @@
 //  See README.md for controls, importing other resorts and photo mode.
 // ============================================================================
 #include "src/game.h"
+#ifndef OPENSKI_VERSION // set by tools/release.sh
+#define OPENSKI_VERSION "dev"
+#endif
 
 static std::string arg(int c, char** v, const char* k, const char* d = "") { for (int i = 1; i + 1 < c; i++) if (!strcmp(v[i], k)) return v[i + 1]; return d; }
 static bool flag(int c, char** v, const char* k) { for (int i = 1; i < c; i++) if (!strcmp(v[i], k)) return true; return false; }
@@ -255,10 +258,11 @@ static int seamCheck(int c, char** v, World& w) {
     for (auto& t : io) t.join(); return bad ? 1 : 0; }
 
 static void ap_(Game& g) { g.ap.run = g.wayOn(150); }
+static std::string folderOf(const std::string& p) { return !p.rfind(kInside, 0) ? worldDir() : p.find('/') == std::string::npos ? "." : p.substr(0, p.rfind('/')); }
 // The mountain being skied, and the way to the next one: it is read while this one is still on screen, then takes over the same window
 struct Journey {
     Renderer& r; std::unique_ptr<World> w, next; std::unique_ptr<Game> game; std::vector<Mountain> places; bool persist, sound; std::thread road; std::atomic<bool> there{false}; std::string lost;
-    Journey(Renderer& R, std::unique_ptr<World> W, const std::string& path, bool keep, bool loud) : r(R), w(std::move(W)), places(findMountains(path.find('/') == std::string::npos ? "." : path.substr(0, path.rfind('/')))), persist(keep), sound(loud) { arrive(path); }
+    Journey(Renderer& R, std::unique_ptr<World> W, const std::string& path, bool keep, bool loud) : r(R), w(std::move(W)), places(findMountains(folderOf(path))), persist(keep), sound(loud) { arrive(path); }
     ~Journey() { if (road.joinable()) road.join(); r.rest(); }
     void arrive(const std::string& path) { game.reset(new Game(*w, r)); game->prof.persist = persist; game->places = places; for (size_t i = 0; i < places.size(); i++) if (places[i].path == path) game->place = game->dest = (int)i; game->init(60); if (sound) game->au.start(); }
     bool step() { // true on arrival
@@ -266,10 +270,10 @@ struct Journey {
         road.join(); if (!lost.empty()) { LOG("%s", lost.c_str()); g.leaving = false; g.dest = g.place; next.reset(); g.notify("Cannot go there", lost.substr(0, 60), Game::rgba(1, .5f, .4f)); return false; } game.reset(); r.travel(*next); w = std::move(next); arrive(to); return true; } };
 
 static int play(int c, char** v, std::unique_ptr<World> w, const std::string& path) {
-    float quitAt = (float)atof(arg(c, v, "--quit-after", "0").c_str()); Renderer r; r.init(*w, 1512, 945, clampv((float)atof(arg(c, v, "--scale", "0.5").c_str()), .3f, 1.f), true, "OpenSki"); Journey trip(r, std::move(w), path, quitAt <= 0, true); Input in; double last = nowSec(), start = last; float smooth = 1 / 60.f; std::vector<float> ft;
+    float quitAt = (float)atof(arg(c, v, "--quit-after", "0").c_str()); Renderer r; r.init(*w, 1512, 945, clampv((float)atof(arg(c, v, "--scale", "0.5").c_str()), .3f, 1.f), true, "OpenSki"); Journey trip(r, std::move(w), path, quitAt <= 0, true); r.atQuit([&] { trip.game->save(); }); Input in; double last = nowSec(), start = last; float smooth = 1 / 60.f; std::vector<float> ft;
     if (quitAt > 0) { trip.game->screen = Game::Play; trip.game->autopilot = true; ap_(*trip.game); }
     while (!trip.game->quit && r.poll(in)) { Game& g = *trip.game; if (quitAt > 0 && nowSec() - start > quitAt) break; double n = nowSec(); if (n - start > 1.5) ft.push_back((float)(n - last) * 1000); float raw = clampv((float)(n - last), .001f, .05f); last = n; float snapd = std::max(1.f, std::round(raw * 120)) / 120; float dt = std::fabs(raw - snapd) < .0025f ? snapd : raw; smooth = lerpf(smooth, dt, .35f); dt = std::fabs(smooth - dt) < .003f ? smooth : dt; g.fps = 1 / raw; // follow the display, not the scheduler's jitter
-        g.control(in, dt); g.tick(dt); if (g.wantShot) { g.wantShot = false; std::string p = strf("openski-%d-%03d.png", (int)getpid(), g.shotN++); r.capture = p; g.say("Saved " + p); } r.frame(g.sc); g.sc.cut = false; r.captureMouse(!g.leaving && g.screen == Game::Play && (g.cam == Game::Goggles || g.liftI >= 0)); if (trip.step()) last = nowSec(); }
+        g.control(in, dt); g.tick(dt); if (g.wantShot) { g.wantShot = false; std::string p = strf("%sopenski-%d-%03d.png", access(".", W_OK) ? (homeDir() + "/").c_str() : "", (int)getpid(), g.shotN++); r.capture = p; g.say("Saved " + p); } r.frame(g.sc); g.sc.cut = false; r.captureMouse(!g.leaving && g.screen == Game::Play && (g.cam == Game::Goggles || g.liftI >= 0)); if (trip.step()) last = nowSec(); }
     if (quitAt > 0 && ft.size() > 10) { std::sort(ft.begin(), ft.end()); float s = 0; for (float x : ft) s += x; LOG("window: %zu frames, %.1f fps average, frame time median %.1f ms, 99%% %.1f ms, GPU %.1f ms at %dx%d", ft.size(), 1000 * ft.size() / s, ft[ft.size() / 2], ft[ft.size() * 99 / 100], r.gpuMs, r.outW, r.outH); } trip.game->save(); return 0; }
 
 // --travel: from the menu to every other mountain in the folder and home again, headless; on each one ski for a moment and look at the picture
@@ -281,25 +285,29 @@ static int travelMain(int c, char** v, std::unique_ptr<World> w, const std::stri
         check(!g.cover || g.posed, "the title shows the view the mountain is known for"); g.screen = Game::Play; frame(); check(!g.posed && length(vec2(g.me.p.x, g.me.p.z) - g.spots[g.first].p) < 5, "skiing starts at the " + g.spots[g.first].name); g.autopilot = true; ap_(g); vec3 p = g.me.p; for (int i = 0; i < 240; i++) frame(); double b = shot("ski"); check(a > 12 && b > 12 && length(g.me.p - p) > 8 && !g.routes.empty() && !g.folks.trails.empty(), strf("skiing there: %.0f m in 4 s, %zu runs, GPU %.1f ms", length(g.me.p - p), g.routes.size(), r.gpuMs)); g.autopilot = false; g.screen = Game::Pause; }
     for (auto& t : io) t.join(); fprintf(stderr, bad ? "travel: %d checks failed\n" : "travel: all checks passed\n", bad); return bad; }
 
-// The world to open: a file, or just the name of one in data/. A picture needs the mountain it was taken on.
-static std::string worldPath(int c, char** v) { std::string p = arg(c, v, "--world"); if (p.empty()) { p = "lakelouise"; if (flag(c, v, "--photo")) for (int i = 1; i < c; i++) { std::string a = v[i]; if (auto* f = findPhoto(a.substr(0, a.find_first_of(":@")))) { p = f->world; break; } } } std::string in = "data/" + p + ".osk"; return !fileExists(p) && fileExists(in) ? in : p; }
+// The world to open: a file, or just the name of one in worldDir() or inside the program. A picture needs the mountain it was taken on.
+static std::string worldPath(int c, char** v) { std::string p = arg(c, v, "--world"); if (p.empty()) { p = "lakelouise"; if (flag(c, v, "--photo")) for (int i = 1; i < c; i++) { std::string a = v[i]; if (auto* f = findPhoto(a.substr(0, a.find_first_of(":@")))) { p = f->world; break; } } } std::string in = worldDir() + "/" + p + ".osk"; if (fileExists(in)) return in; if (!mountainName(kInside + p).empty()) return kInside + p; if (fileExists(p)) return p; fail("no mountain called \"%s\"; try openski --mountains", p.c_str()); }
 
 static void usage() { puts("openski                                   ski (Lake Louise unless --world is given; the menu travels between mountains)\n"
          "  --world NAME or FILE                    lakelouise, kickinghorse, whistlerblackcomb or another imported resort\n"
+         "  --mountains                             list them all, and where their data comes from\n"
          "  --scale 0.3..1                          internal resolution before upscaling (default 0.5)\n"
          "openski --import \"Ski area name\"          build a world from open data, found by its OpenStreetMap name\n"
          "  --center LAT,LON --radius KM            ...or by position\n"
          "  --dem FILE.tif                          add your own GeoTIFF terrain (may be repeated)\n"
-         "  --runs FILE                             names and runs that the map lacks (default data/name.runs, if there is one)\n"
-         "  --out data/name.osk\n"
+         "  --runs FILE                             names and runs that the map lacks (default name.runs beside the world file, if there is one)\n"
+         "  --out FILE.osk                          default data/name.osk, or ~/Library/Application Support/OpenSki/mountains/name.osk in an installed copy\n"
          "openski --photo NAME... [--samples N]     recreate a reference photograph: corduroy larch peaks powder chair, crystal cpr ribs cornice dusk\n"
          "openski --turntable [NAME...]             pictures of the models: skier helmet goggles chair bubble gondola cabin tower lattice terminal\n"
-         "openski --demo SECONDS                    headless autopilot run with timing"); }
+         "openski --demo SECONDS                    headless autopilot run with timing\n"
+         "openski --version"); }
 
 int main(int c, char** v) {
     try {
         if (flag(c, v, "--help") || flag(c, v, "-h")) { usage(); return 0; }
-        if (flag(c, v, "--import")) { ImportOptions o; o.name = arg(c, v, "--import"); if (o.name.empty() || o.name[0] == '-') o.name = "Ski area"; std::string ce = arg(c, v, "--center"); if (!ce.empty()) { if (sscanf(ce.c_str(), "%lf,%lf", &o.lat, &o.lon) != 2) fail("--center needs LAT,LON"); o.radiusKm = atof(arg(c, v, "--radius", "4").c_str()); } for (int i = 1; i + 1 < c; i++) if (!strcmp(v[i], "--dem")) o.dems.push_back(v[i + 1]); std::string slug; for (char ch : o.name) if (isalnum((unsigned char)ch)) slug += (char)tolower(ch); makeDirs("data"); o.out = arg(c, v, "--out", ("data/" + slug + ".osk").c_str()); o.runs = arg(c, v, "--runs"); if (o.runs.empty() && fileExists("data/" + slug + ".runs")) o.runs = "data/" + slug + ".runs"; importWorld(o); return 0; }
+        if (flag(c, v, "--version")) { puts("openski " OPENSKI_VERSION); return 0; }
+        if (flag(c, v, "--mountains")) { for (auto& m : findMountains()) { std::string s = "  " + mountainCredits(m.path); while (s.back() == '\n' || s.back() == ' ') s.pop_back(); for (size_t i = 0; (i = s.find('\n', i)) != std::string::npos; i += 3) s.replace(i, 1, "\n  "); std::string id = Profile::slug(m.name), in = m.path.substr(std::min(m.path.size(), kInside.size())); if (id.substr(0, 16) != in) id = in; /* a section keeps 16 letters of a name */ printf("%s (%s)\n%s\n", m.name.c_str(), m.path.rfind(kInside, 0) ? m.path.c_str() : ("--world " + id).c_str(), s.c_str()); } return 0; }
+        if (flag(c, v, "--import")) { ImportOptions o; o.name = arg(c, v, "--import"); if (o.name.empty() || o.name[0] == '-') o.name = "Ski area"; std::string ce = arg(c, v, "--center"); if (!ce.empty()) { if (sscanf(ce.c_str(), "%lf,%lf", &o.lat, &o.lon) != 2) fail("--center needs LAT,LON"); o.radiusKm = atof(arg(c, v, "--radius", "4").c_str()); } for (int i = 1; i + 1 < c; i++) if (!strcmp(v[i], "--dem")) o.dems.push_back(v[i + 1]); std::string slug; for (char ch : o.name) if (isalnum((unsigned char)ch)) slug += (char)tolower(ch); std::string at = worldDir() + "/" + slug; makeDirs(worldDir()); o.out = arg(c, v, "--out", (at + ".osk").c_str()); o.runs = arg(c, v, "--runs"); if (o.runs.empty() && fileExists(at + ".runs")) o.runs = at + ".runs"; importWorld(o); return 0; }
         if (flag(c, v, "--handling")) return handlingMain(c, v); if (flag(c, v, "--slides") && arg(c, v, "--slides") != "mountain") return slidesSmooth();
         std::string path = worldPath(c, v); std::unique_ptr<World> own(new World); World& w = *own; w.load(path); if (flag(c, v, "--photo")) return photoMain(c, v, w); if (flag(c, v, "--turntable")) return turntable(c, v, w); if (flag(c, v, "--treepop")) return treePop(c, v, w); if (flag(c, v, "--demo")) return demoMain(c, v, w); if (flag(c, v, "--tour")) return tourMain(c, v, w); if (flag(c, v, "--falls")) return fallsMain(c, v, w); if (flag(c, v, "--crags")) return cragsMain(w); if (flag(c, v, "--fallstrip")) return fallStrip(c, v, w); if (flag(c, v, "--daystrip")) return dayStrip(c, v, w); if (flag(c, v, "--slidestrip")) return slideStrip(c, v, w); if (flag(c, v, "--fluffstrip")) return fluffStrip(c, v, w); if (flag(c, v, "--seams")) return seamCheck(c, v, w); if (flag(c, v, "--snowstrip")) return snowStrip(c, v, w); if (flag(c, v, "--bots")) return botsMain(c, v, w); if (flag(c, v, "--slides")) return slidesReal(w); if (flag(c, v, "--people")) return peopleMain(c, v, w); if (flag(c, v, "--selftest")) return selfTest(c, v, w); if (flag(c, v, "--travel")) return travelMain(c, v, std::move(own), path); return play(c, v, std::move(own), path);
     } catch (std::exception& e) { fprintf(stderr, "openski: %s\n", e.what()); return 1; } }

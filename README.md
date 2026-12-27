@@ -21,9 +21,26 @@ Days and nights pass, sixty other skiers go about their own day, and loose snow 
   </tr>
 </table>
 
+## Install
+
+macOS 15 or later on Apple silicon.
+
+```
+brew install deep-blue-dark-red/tap/openski
+openski
+```
+
+This is one program with the three mountains inside, about 180 MB. It can be started from any folder. `brew upgrade openski` fetches a newer version, and `openski --mountains` lists the mountains and the sources of their data.
+
+It comes as `OpenSki.app`. To start it from the Applications folder as well:
+
+```
+ln -sfn "$(brew --prefix openski)/OpenSki.app" /Applications/OpenSki.app
+```
+
 ## Build and run
 
-macOS 15 or later on Apple silicon, with Apple's command line tools. Nothing else to install.
+With Apple's command line tools and nothing else, in a checkout of this repository:
 
 ```
 clang++ -std=c++17 -O2 openski.cpp src/render/renderer.mm -fobjc-arc -o openski -framework Cocoa -framework Metal -framework MetalFX -framework QuartzCore -framework CoreText -framework CoreGraphics -framework AudioToolbox
@@ -97,7 +114,7 @@ Cornices hang over the lee side of the ridges. You can ski out onto the roof and
 ./openski --world data/altaskiarea.osk
 ```
 
-Everything in `data/` appears under Mountain in the menu. Imports take 5 to 60 seconds; downloads are cached in `~/Library/Caches/ski-terrain-importer`.
+Everything in `data/` appears under Mountain in the menu. The installed program keeps its imports in `~/Library/Application Support/OpenSki/mountains` instead, and one with the same name as a mountain inside it takes that one's place. Imports take 5 to 60 seconds; downloads are cached in `~/Library/Caches/ski-terrain-importer`.
 
 | Data | Source |
 |---|---|
@@ -119,7 +136,7 @@ rename Peak to Creek - Upper = Peak to Creek                  # every line of th
 trace expert  51.2759,-117.0774  51.2787,-117.0787  Golden Spike   # a run from here to there, down the measured ground
 ```
 
-The names and their order along each ridge are from the resort's trail map. The lines are not: each is traced down the lidar from a start spaced along the crest, so a chute can be some tens of metres from the real one. This is a game map, not one to ski by. `data/whistlerblackcomb.runs` only corrects names: OpenStreetMap has the runs, but splits some of them. To rebuild the mountains:
+The names and their order along each ridge are from the resort's trail map. The lines are not: each is traced down the lidar from a start spaced along the crest, so a chute can be some tens of metres from the real one. This is a game map, not one to ski by. `data/whistlerblackcomb.runs` only corrects names: OpenStreetMap has the runs, but splits some of them. To rebuild the mountains, in a checkout:
 
 ```
 ./openski --import "Kicking Horse" --center 51.2848248,-117.0726709 --radius 4.8
@@ -170,6 +187,14 @@ These measure or draw something to look at. Pictures go to `build/`, or to the f
 ```
 
 Run one that draws at a time: several at once can bring the machine to a halt.
+
+## Releasing
+
+`tools/release.sh 1.2.0` builds `OpenSki.app` and packs it. In `dist/` it leaves the app, the archive for the GitHub release and `openski.rb`, the formula for the Homebrew tap. It publishes nothing; the commands that do are printed at the end. The program in the app, `Contents/MacOS/openski`, has everything inside and also works by itself.
+
+The app is not notarized, so macOS stops a copy that was downloaded with a browser. Homebrew's copy is not affected.
+
+The icon is made from `icon.png`; after changing that, run `swift tools/icon.swift icon.png src/icon.icns`.
 
 ## Data licences
 

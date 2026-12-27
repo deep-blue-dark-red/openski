@@ -22,6 +22,8 @@
 #include <unordered_map>
 #include <vector>
 #include <dispatch/dispatch.h>
+#include <mach-o/getsect.h>
+#include <mach-o/ldsyms.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -182,8 +184,15 @@ static void logf_(const char* f, ...) { va_list a; va_start(a, f); fprintf(stder
 
 static bool fileExists(const std::string& p) { struct stat s; return stat(p.c_str(), &s) == 0; }
 static void makeDirs(const std::string& p) { for (size_t i = 1; i <= p.size(); i++) if (i == p.size() || p[i] == '/') mkdir(p.substr(0, i).c_str(), 0755); }
+static std::string homeDir() { const char* h = getenv("HOME"); return h && *h ? h : "/tmp"; }
+// Files inside the program: tools/release.sh links every mountain in as a section of the segment __WORLDS, which costs no memory until it is read. The path of one is
+// kInside + its name, of which a section keeps 16 letters. An ordinary build has none.
+static const std::string kInside = "inside:";
+static std::vector<std::string> filesInside() {
+    std::vector<std::string> r; auto* p = (const u8*)(&_mh_execute_header + 1); for (u32 k = 0; k < _mh_execute_header.ncmds; k++) { auto* g = (const segment_command_64*)p; p += g->cmdsize; if (g->cmd != LC_SEGMENT_64 || strncmp(g->segname, "__WORLDS", 16)) continue; auto* s = (const section_64*)(g + 1); for (u32 i = 0; i < g->nsects; i++) r.push_back(kInside + std::string(s[i].sectname, strnlen(s[i].sectname, 16))); } return r; }
+static FILE* openFile(const std::string& p) { if (p.rfind(kInside, 0)) return fopen(p.c_str(), "rb"); unsigned long n = 0; u8* d = getsectiondata(&_mh_execute_header, "__WORLDS", p.substr(kInside.size(), 16).c_str(), &n); return d && n ? fmemopen(d, n, "rb") : nullptr; }
 static std::vector<u8> readFile(const std::string& p) {
-    FILE* f = fopen(p.c_str(), "rb"); if (!f) fail("cannot open %s", p.c_str());
+    FILE* f = openFile(p); if (!f) fail("cannot open %s", p.c_str());
     fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET); std::vector<u8> d(n > 0 ? n : 0); size_t g = fread(d.data(), 1, d.size(), f); fclose(f); d.resize(g); return d; }
 static void writeFile(const std::string& p, const void* d, size_t n) {
     std::string tmp = p + ".part"; FILE* f = fopen(tmp.c_str(), "wb"); if (!f) fail("cannot write %s", p.c_str());

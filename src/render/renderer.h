@@ -50,7 +50,7 @@ struct Renderer {
     void resize(int outw, int outh);                    // headless only: change the image size without reloading anything
     int addMesh(const MeshData& m); void addLod(int mesh, const MeshData& m); /* the next coarser version of a mesh, drawn when it is small on the screen */ void markGlass(int mesh); void clearTracks(); void setSkin(const SkinData& s, int lod = 0); const Glyph& glyph(int font, int ch); float fontAscent(int font);
     bool poll(Input& in);                               // pumps window events; false once the window is closed
-    void captureMouse(bool on); void toggleFullscreen();
+    void captureMouse(bool on); void toggleFullscreen(); void atQuit(std::function<void()> f); /* called when the system ends the program without closing the window */
     void frame(Scene& s);                               // one real-time frame, presented to the window (or offscreen when headless)
     std::vector<u8> photo(Scene& s, int samples, float shutter = 0); // accumulates many jittered frames; returns RGB, top row first
     void setProfile(bool on); std::string profileReport(); // time every pass separately (slows the frame down)
