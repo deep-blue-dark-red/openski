@@ -2,11 +2,13 @@
 
 ![Lake Louise](images/larch.jpg)
 
-A ski simulator for Apple silicon, built on open terrain data. Three mountains are included, and the menu travels between them:
+A ski simulator for Apple silicon, built on open terrain data. Five mountains are included, and the menu travels between them:
 
 - **Lake Louise**: 134 named runs, 10 rideable chairlifts and gondolas, and about four million trees placed where the 1 m canopy data says they stand.
 - **Kicking Horse**: 115 named runs, most of them the chutes that drop off its ridges, 4 rideable lifts, and ground and trees measured by lidar.
 - **Whistler Blackcomb**: both mountains, 371 named runs, 23 rideable lifts, five million trees, and the Peak 2 Peak Gondola, which crosses between them on ropes 434 m above the valley.
+- **Jackson Hole**: 141 named runs from Rendezvous Bowl to Teewinot, with Corbet's Couloir and the Hobacks among them, 14 rideable lifts, and ground, trees and the roofs of Teton Village measured by lidar. Boards name the runs where they start, gates lead out through the boundary ropes, and on the way up you can read who the runs are named after. The Aerial Tram climbs 1,245 m to the summit with one red cabin while the other comes down.
+- **Snowbird and Alta**: 250 named runs and 18 rideable lifts, from Gad Valley over Hidden Peak to Mineral Basin and across the ridge into Alta, all on ground measured by lidar. A red and a blue tram cabin pass each other above the Cirque, Chip's Run winds down from the summit to the village, and the Cliff Lodge stands at its true height.
 
 Days and nights pass, sixty other skiers go about their own day, and loose snow behaves like a fluid, from the dust behind your skis to avalanches that take a whole slope.
 
@@ -19,6 +21,18 @@ Days and nights pass, sixty other skiers go about their own day, and loose snow 
     <td><img src="images/peak2peak.jpg" alt="Peak 2 Peak Gondola"><br><sub>Whistler Blackcomb — Peak 2 Peak Gondola</sub></td>
     <td><img src="images/corduroy.jpg" alt="Lake Louise corduroy and gondola"><br><sub>Lake Louise — groomed corduroy and gondola</sub></td>
   </tr>
+  <tr>
+    <td><img src="images/corbets.jpg" alt="Corbet's Couloir and the Aerial Tram"><br><sub>Jackson Hole — Corbet's Couloir and the Aerial Tram</sub></td>
+    <td><img src="images/tram.jpg" alt="The Aerial Tram from the lip of Corbet's Couloir"><br><sub>Jackson Hole — the Aerial Tram from the lip of Corbet's</sub></td>
+  </tr>
+  <tr>
+    <td><img src="images/village.jpg" alt="Teton Village below Rendezvous Mountain"><br><sub>Jackson Hole — Teton Village below Rendezvous Mountain</sub></td>
+    <td><img src="images/gate.jpg" alt="A backcountry gate in the boundary rope"><br><sub>Jackson Hole — the way out to Rock Springs Bowl</sub></td>
+  </tr>
+  <tr>
+    <td><img src="images/hidden.jpg" alt="The Aerial Tram below Hidden Peak"><br><sub>Snowbird and Alta — the Aerial Tram below Hidden Peak, and Mount Superior</sub></td>
+    <td><img src="images/lodge.jpg" alt="The Cliff Lodge below Mount Baldy"><br><sub>Snowbird and Alta — the Cliff Lodge below Mount Baldy</sub></td>
+  </tr>
 </table>
 
 ## Install
@@ -30,7 +44,7 @@ brew install deep-blue-dark-red/tap/openski
 openski
 ```
 
-This is one program with the three mountains inside, about 180 MB. It can be started from any folder. `brew upgrade openski` fetches a newer version, and `openski --mountains` lists the mountains and the sources of their data.
+This is one program with the five mountains inside, about 290 MB. It can be started from any folder. `brew upgrade openski` fetches a newer version, and `openski --mountains` lists the mountains and the sources of their data.
 
 It comes as `OpenSki.app`. To start it from the Applications folder as well:
 
@@ -47,11 +61,11 @@ clang++ -std=c++17 -O2 openski.cpp src/render/renderer.mm -fobjc-arc -o openski 
 ./openski
 ```
 
-`--world kickinghorse` or `--world whistlerblackcomb` starts at another mountain. `--scale 0.3..1` sets the internal resolution before MetalFX upscaling (default 0.5).
+`--world kickinghorse`, `--world whistlerblackcomb`, `--world jacksonhole` or `--world snowbirdandalta` starts at another mountain. `--scale 0.3..1` sets the internal resolution before MetalFX upscaling (default 0.5).
 
 ## Playing
 
-Every named run is timed as soon as you ski into it. Finish it for a medal, then press **R** to go again against the ghost of your best time, or **L** to be put on a lift back up. Races add a countdown and gates. Gondolas with a middle station carry on through it unless you press **Space** to get off, and the Peak 2 Peak can be ridden from either end. Airs, spins, clean carves and near misses build a style chain that a fall wipes out. Three goals are always active.
+Every named run is timed as soon as you ski into it. Finish it for a medal, then press **R** to go again against the ghost of your best time, or **L** to be put on a lift back up. Races add a countdown and gates. Gondolas with a middle station carry on through it unless you press **Space** to get off, and the Peak 2 Peak can be ridden from either end. An aerial tram has only two cabins, but you never have to wait for one. Airs, spins, clean carves and near misses build a style chain that a fall wipes out. Three goals are always active.
 
 Progress is saved in `~/Library/Application Support/OpenSki`. The file ending in `-people.txt` holds the clock and the other skiers; delete it while the game is closed to start them afresh.
 
@@ -118,25 +132,44 @@ Everything in `data/` appears under Mountain in the menu. The installed program 
 
 | Data | Source |
 |---|---|
-| Terrain | HRDEM 2 m lidar and MRDEM-30 (Canada), USGS 3DEP 1/3" (USA), Copernicus GLO-30 (elsewhere) |
-| Trees | HRDEM lidar, where there is some; Meta / WRI 1 m canopy height elsewhere |
+| Terrain | HRDEM 2 m lidar and MRDEM-30 (Canada), USGS 3DEP 1 m lidar and 1/3" (USA), Copernicus GLO-30 (elsewhere) |
+| Trees | HRDEM lidar (Canada) and 3DEP lidar points (USA, see below), where there are some; Meta / WRI 1 m canopy height elsewhere |
 | Land cover | ESA WorldCover 10 m |
 | Pistes, lifts, buildings, roads, peaks | OpenStreetMap |
 
-Lake Louise has no public lidar, and Whistler Blackcomb has it only in the valley, so their terrain is the 30 m model with finer relief added procedurally: ribs and couloirs on the steep faces, and a couloir along every steep named chute. Where there is lidar it is kept at 2.5 m and used as it is, except that snow fills the small hollows (not on cliffs) and groomers level the pistes. The rock and the cornices are invented on all three mountains, in the places where the shape of the ground calls for them.
+Lake Louise has no public lidar, and Whistler Blackcomb has it only in the valley, so their terrain is the 30 m model with finer relief added procedurally: ribs and couloirs on the steep faces, and a couloir along every steep named chute. Where there is lidar it is kept at 2.5 m and used as it is, except that snow fills the small hollows (not on cliffs) and groomers level the pistes. The rock and the cornices are invented on all five mountains, in the places where the shape of the ground calls for them.
+
+In the USA the ground comes from the 1 m lidar surveys by itself, but the trees are only published as billions of points. The same points have hit the roofs, so there houses get their true heights as well. `tools/canopy.py` (it needs [uv](https://docs.astral.sh/uv/)) finds the treetops in them, and the import takes the result:
+
+```
+alias canopy='uv run --with rasterio --with "laspy[lazrs]" --with pyproj python -I tools/canopy.py'
+canopy 43.595 -110.85 4.2          # the surveys, and how much of the 8.4 km square each one covers
+canopy 43.595 -110.85 4.2 treetops.tif WY_GrandTetonNP_1_D22 WY_NConverse_5_2020 WY_NConverse_3_2020     # about 2 GB to download
+./openski --import "Jackson Hole" --center 43.593,-110.852 --radius 4.4 --surface treetops.tif
+
+canopy 40.567 -111.65 4.4 snowbird.tif NV_USFSR4_2_D23 USGS_LPC_UT_Central_QL1_B1_2018_LAS_2019     # about 1 GB
+./openski --import "Snowbird and Alta" --center 40.567,-111.650 --radius 4.2 --surface snowbird.tif
+```
 
 ### Runs that the map lacks or misnames
 
 OpenStreetMap has few of the chutes at Kicking Horse. `data/kickinghorse.runs` adds them, and an import picks up `data/NAME.runs` by itself (or `--runs FILE`):
 
 ```
-name  WAY  Stellar Jay                                        # name an OpenStreetMap line
+name  WAY  Stellar Jay                                        # name an OpenStreetMap line, or - to take its name away
 grade WAY  advanced                                           # easy, intermediate, advanced or expert
 rename Peak to Creek - Upper = Peak to Creek                  # every line of that name; pieces with one name become one run
 trace expert  51.2759,-117.0774  51.2787,-117.0787  Golden Spike   # a run from here to there, down the measured ground
+skip  WAY                                                     # leave a line out that the measured ground shows to be wrong
+track South Pass Traverse                                     # a cat track: narrow, and cut level into the slope
+building 40.561093,-111.644992 40.561093,-111.644838 40.560715,-111.644886  The Summit   # a house that the map lacks, by its corners
+note  Corbet's Couloir = Barry Corbet saw it on a climb ...   # to read on the way up and in the list of runs; these runs come first as goals
+sign  gate 43.5916,-110.8718 235 ROCK SPRINGS BOWL / ...      # board, warning or gate, read by someone who looks along that bearing
+rope  43.5970,-110.8713 43.5967,-110.8720 ...                 # a boundary rope on poles
+detail boards                                                 # names on boards at every run and lift; also: cars (parked), carpets (for beginners)
 ```
 
-The names and their order along each ridge are from the resort's trail map. The lines are not: each is traced down the lidar from a start spaced along the crest, so a chute can be some tens of metres from the real one. This is a game map, not one to ski by. `data/whistlerblackcomb.runs` only corrects names: OpenStreetMap has the runs, but splits some of them. To rebuild the mountains, in a checkout:
+The names and their order along each ridge are from the resort's trail map. The lines are not: each is traced down the lidar from a start spaced along the crest, so a chute can be some tens of metres from the real one. This is a game map, not one to ski by. `data/whistlerblackcomb.runs` only corrects names: OpenStreetMap has the runs, but splits some of them. `data/jacksonhole.runs` does that too, moves two lines off the cliffs, adds four runs, and carries nine short chutes on into the bowls below them so that they can be timed. Its ropes and gates stand where the trail map shows the boundary, give or take some ten metres. `data/snowbirdandalta.runs` gives pieces of summer roads the names they have on the winter map, adds five runs, takes two chutes off the cliffs, and adds the restaurant on Hidden Peak, the Cliff Lodge and Alta Lodge, outlined from the lidar. To rebuild the mountains, in a checkout (Jackson Hole, and Snowbird and Alta, are above):
 
 ```
 ./openski --import "Kicking Horse" --center 51.2848248,-117.0726709 --radius 4.8
@@ -149,15 +182,16 @@ The names and their order along each ridge are from the resort's trail map. The 
 - **Snow surface** (`relief` in `src/world.h`, `src/render/terrain.metal`): drifts, chop and bumps are one function, which the skis feel and the shader draws. Bumps stand at fixed scattered places and only their shape turns with the slope. Corduroy follows the groomer's path; its ridges and their shade are averaged over what each pixel covers, by formula, so that they fade out with distance instead of making patterns.
 - **Falls**: a 13-joint body at 960 Hz with inelastic contact. Skis release above 20 km/h.
 - **Slides** (`src/powder.h`): snow is held by friction and cohesion until a ski overloads it; the crack spreads from cell to cell, far where the slab is deep and the weak layer unbroken, and the released snow runs as a depth-averaged granular flow (0.3 m grid, Coulomb friction with Voellmy drag, both lower in deep fast flows) that picks up and drops snow, pushes skiers, tears the air along with it and leaves its track. Only disturbed ground is stored.
-- **Rock and cornices** (`src/crags.h`, `src/render/cragmesh.h`): a map of how rocky each spot is comes from slope, ribs, sun and forest. There the surface is pushed outwards by broken blocks in four sizes, flattened along the beds: level grey limestone in the Rockies, rusty slate on edge in the Purcells, dark massive granite and greenstone on the coast. Snow settles on the ledges. Cornices are traced along crests where gentle ground breaks to steep, larger on the side away from the west wind, and swept into a roof, a lip and a hollow. The meshes, from 12 cm to 4 m between vertices, are built by background threads around the camera; the physics uses the same functions.
+- **Rock and cornices** (`src/crags.h`, `src/render/cragmesh.h`): a map of how rocky each spot is comes from slope, ribs, sun and forest. There the surface is pushed outwards by broken blocks in four sizes, flattened along the beds: level grey limestone in the Rockies, rusty slate on edge in the Purcells, dark massive granite and greenstone on the coast, thick beds of tan limestone in the Tetons, brown quartzite dipping north-east in the Wasatch. Snow settles on the ledges. Cornices are traced along crests where gentle ground breaks to steep, larger on the side away from the west wind, and swept into a roof, a lip and a hollow. The meshes, from 12 cm to 4 m between vertices, are built by background threads around the camera; the physics uses the same functions.
 - **Powder in the air** (`src/render/fluff.metal`): the air around the skier is simulated on the GPU as an incompressible fluid, on three nested grids that follow the skier: 16 m across in 12.5 cm cells, 38 m in 60 cm cells and 154 m in 2.4 m cells. Each takes from the next what crosses its border, and gives way to it gradually, so no edge shows. Skis, bodies, falls, slides and wind stir it. It carries fine dust, which hangs and drifts in clouds, and heavier snow, which sinks and runs downhill in thin streams. Wind picks up loose snow in ribbons. In a hard stop the skis throw a curtain of loose lumps ahead and upwards; the air slows them, they crumble into powder, and the skier brakes into it. A slide drives the air over it and sheds powder where it is fast and ragged. The clouds are lit through their own depth and cast shadows. Beyond the grids, sprites stand in.
 - **People** (`src/people.h`): ways down are worked out from the mapped runs and lifts. Near you the regulars are full physical skiers; farther away they follow the same lines without the physics.
 - **Rendering** (`src/render`): Metal. Geometry-clipmap terrain, physically based sky lit by sun or moon, stars, ray-marched clouds and valley fog, heightfield shadows, GPU-culled trees, carved ski tracks, MetalFX upscaling. A tree is a full mesh near by, a lighter one made of the same branches farther off, and beyond that a card with baked views of the full mesh, shaded by the same rules. While it changes from one to the next both are drawn, each in the pixels the other leaves out.
+- **Houses and signs** (`src/village.h`): where roofs were measured, a house stands on its mapped footprint. The roof rises from the walls at one slope and is cut where two walls are equally far, which is where a builder puts ridges, hips and valleys. Letters are strokes, as if routed into the board.
 - **Skier and lifts** (`src/skier.h`, `src/lifts.h`): the clothing, helmet, boots and bindings are distance functions, meshed once at start-up in three levels of detail; zips, seams, vents and ski graphics are drawn by the shader so that they stay sharp. Chairs, cabins, towers and terminals are built from bent tubes, turned wheels, padded boxes and drilled plates, also in three levels.
 
 ## Checking changes
 
-`tools/check.sh` builds, then runs everything in the first list below and prints only a summary and what went wrong. `WORLD=kickinghorse tools/check.sh` or `WORLD=whistlerblackcomb tools/check.sh` does it on another mountain. `SKIP_LOOP=1 tools/check.sh` leaves out the last four, which use the graphics card.
+`tools/check.sh` builds, then runs everything in the first list below and prints only a summary and what went wrong. `WORLD=kickinghorse tools/check.sh` does it on another mountain. `SKIP_LOOP=1 tools/check.sh` leaves out the last four, which use the graphics card.
 
 ```
 ./openski --handling           # turn radius, stopping, carving, skating, the delay from key press to turn, legs on rolls, powder
@@ -165,7 +199,7 @@ The names and their order along each ridge are from the resort's trail map. The 
 ./openski --falls              # 24 falls (or --falls 480): a falling body never gains energy, slides and stops
 ./openski --crags              # cornices can be skied off, rocks stop you, runs are clear of them, and what is drawn is what you hit
 ./openski --slides             # slides on smooth slopes: what lets go, how far it runs, that no snow is lost
-./openski --people             # a day in the life of the other skiers, and their save file
+./openski --people             # a day in the life of the other skiers, and their save file; an aerial tram, if there is one; whether any lift touches a house
 ./openski --selftest           # a scripted play-through: menus, race, lift, falls, night
 ./openski --fluffstrip         # powder in the air; fails if the fluid misbehaves
 ./openski --seams              # from above: fails if the edge of a powder grid shows in the picture (--only "calm breeze wind gale stop")
@@ -178,8 +212,8 @@ These measure or draw something to look at. Pictures go to `build/`, or to the f
 ```
 ./openski --slides mountain    # the black runs of the resort, with and without moving snow
 ./openski --tour               # times nine demanding scenes against the 60 fps budget
-./openski --photo larch chair  # high-quality stills: corduroy larch peaks powder chair, crystal cpr ribs cornice dusk, heaven aerial peak2peak rendezvous
-./openski --turntable helmet   # a model by itself: skier helmet goggles chair bubble gondola cabin tower lattice terminal (no name: all of them)
+./openski --photo larch chair  # high-quality stills: corduroy larch peaks powder chair, crystal cpr ribs cornice dusk, heaven aerial peak2peak rendezvous, corbets tram couloir massif village gate, hidden cirque basin lodge
+./openski --turntable helmet   # a model by itself: skier helmet goggles chair bubble gondola cabin tram dock tower lattice terminal (no name: all of them)
 ./openski --daystrip           # one view through a day and a night (--weather 0..5, --day 1..365)
 ./openski --snowstrip          # the snow surface as the player sees it, groomed and not (--only "groomed ungroomed", or --run "Quasar,Piccolo" --at 0.35 --weather 0..5 --cam 0..3)
 ./openski --slidestrip         # one slide from release to rest (--hour H, --cam 0 for the player's view, 2 from far off, --least 400 for a big one, --full at the size of the game)

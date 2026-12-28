@@ -1,0 +1,128 @@
+# Jackson Hole: corrections to OpenStreetMap, and runs that it lacks. Read by ./openski --import "Jackson Hole" (format: src/import.h, readRuns).
+#
+# Names are those of the resort's trail map. The traced lines are not copied from it: each goes down the ground measured by lidar between two points chosen by
+# where the map has the run, so it can be some tens of metres from the real one. This is a game map, not one to ski by.
+
+# --- one run, mapped in pieces that meet end to end
+name 1287838110 Rendezvous Bowl                 # from the tram dock along the ridge
+name 318672233  North Hoback                    # from the Rendezvous Trail to the top of the Hobacks
+rename S & S Couloir Approach = S&S Couloir
+rename Kemmerer (Upper) = Kemmerer
+rename Kemmerer (Lower) = Kemmerer
+
+# --- as the trail map spells them
+rename Dicks Ditch = Dick's Ditch
+rename St John's = St. John's
+rename Two In The Bush (Table Rock) = Two in the Bush
+rename Bird In The Hand = Bird in the Hand
+rename Apres Vous High Speed Quad = Apres Vous Quad
+rename Teewinot High Speed Quad = Teewinot Quad
+rename Casper Bowl High Speed Quad = Casper Quad
+rename Teton Lift = Teton Quad
+rename Thunder Quad Chair = Thunder Quad
+rename Sublette Quad Chair = Sublette Quad
+
+# --- cat tracks across the bowls
+track Amphitheater Traverse
+track Grand Traverse
+track Horn's Hole Traverse
+track Laramie Traverse
+track Moran Traverse
+track Nez Perce Traverse
+track Solitude Traverse
+track South Pass Traverse
+track Teton Traverse
+track Togwotee Pass Traverse
+track Union Pass Traverse
+track Union Pass Connection
+track Lupine Way
+track Way Home
+
+# --- Corbet's and S&S end on the map where the walls do; both run out into Tensleep Bowl
+trace expert    43.596528,-110.866459  43.597141,-110.864926  Corbet's Couloir
+trace expert    43.596462,-110.867014  43.597061,-110.865071  S&S Couloir
+
+# --- the Expert Chutes: the southern line on the map goes over the second cliff, 40 m from the gap in it
+name 1289771247 Expert Chutes Traverse
+skip 445015237
+trace expert    43.598139,-110.864657  43.596555,-110.861908  Expert Chutes South
+
+# --- the line on the map climbs out of the traverse; the bowl itself lies below the big cliff, from its foot to the Cirque
+skip 1490029864
+trace advanced  43.597095,-110.867481  43.598312,-110.864594  Tensleep Bowl
+
+# --- too short on the map to be timed: each goes on from the foot of its chute into the bowl or onto the run below, as one skis it
+trace expert    43.592064,-110.859791  43.591326,-110.858192  Alta Chute 1
+trace expert    43.591543,-110.858719  43.590876,-110.857325  Alta Chute 2
+trace advanced  43.591023,-110.857207  43.590372,-110.856087  Alta Chute 3
+trace advanced  43.598597,-110.860661  43.598310,-110.858997  Broadway
+trace advanced  43.590163,-110.866917  43.589823,-110.865574  Bivouac
+trace advanced  43.590403,-110.867826  43.590163,-110.866917  Wally World
+trace expert    43.603737,-110.848344  43.603170,-110.847591  Liar's Slide
+trace expert    43.607427,-110.845600  43.606725,-110.844755  Limber Pine Chute
+trace advanced  43.593740,-110.838821  43.593072,-110.837881  Cowboy Couloir
+
+# --- a bootpack, partly uphill: nothing to be timed on
+name 445015232  -
+
+# --- unnamed ways out into Granite Canyon, far from any lift
+skip 1305149292
+skip 1305407651
+
+# --- on the trail map, but not in OpenStreetMap
+trace advanced  43.603485,-110.856087  43.602108,-110.850613  Headwall
+trace advanced  43.607895,-110.839925  43.603755,-110.834661  Moran Face
+trace advanced  43.607085,-110.828841  43.603440,-110.823614  Saratoga Bowl
+
+# --- the boundary, where the trail map draws its orange line, and the gates it marks. Where a rope stands is a guess to some ten metres; it follows the crest
+# Rendezvous Bowl and the Rendezvous Trail
+sign gate 43.594962,-110.875248 300 CODY BOWL / EXIT THROUGH / GATES ONLY
+sign gate 43.591587,-110.871815 235 ROCK SPRINGS BOWL / EXIT THROUGH / GATES ONLY
+sign gate 43.589020,-110.869532 225 ROCK SPRINGS BOWL / EXIT THROUGH / GATES ONLY
+rope 43.597023,-110.871345 43.596744,-110.872063 43.596294,-110.873079 43.595862,-110.873983 43.595448,-110.874936 43.594976,-110.875237
+rope 43.594948,-110.875260 43.594638,-110.875457 43.593675,-110.875605 43.593252,-110.875444 43.592892,-110.875110 43.592622,-110.874701 43.592118,-110.873896 43.591821,-110.872955 43.591758,-110.872212 43.591600,-110.871828
+rope 43.591574,-110.871802 43.591416,-110.871493 43.591020,-110.871345 43.590588,-110.870849 43.589625,-110.870218 43.589220,-110.869859 43.589032,-110.869547
+rope 43.589009,-110.869516 43.588887,-110.869314 43.588383,-110.868335 43.587987,-110.867307
+
+# the ridge from the Headwall over Casper Bowl to the Crags
+sign gate 43.603954,-110.855342 315 GRAND TETON NATIONAL PARK / EXIT THROUGH / GATES ONLY
+sign gate 43.607393,-110.848445 340 GRAND TETON NATIONAL PARK / EXIT THROUGH / GATES ONLY
+sign gate 43.608185,-110.842069 345 GRAND TETON NATIONAL PARK / EXIT THROUGH / GATES ONLY
+rope 43.602636,-110.858362 43.603299,-110.857267 43.603458,-110.856907 43.603711,-110.856244 43.603876,-110.855440 43.603942,-110.855358
+rope 43.603965,-110.855326 43.604070,-110.855195 43.604393,-110.855067 43.604807,-110.854806 43.605443,-110.854347 43.605929,-110.853644 43.606197,-110.853247 43.606679,-110.852612 43.607032,-110.852170 43.607555,-110.851491 43.607736,-110.851028 43.607874,-110.850615 43.607792,-110.850077 43.607649,-110.849519 43.607403,-110.848912 43.607301,-110.848640 43.607387,-110.848466
+rope 43.607399,-110.848424 43.607485,-110.848251 43.608064,-110.847216 43.608274,-110.846610 43.608408,-110.845436 43.608354,-110.844074 43.608273,-110.843207 43.608174,-110.842238 43.608180,-110.842090
+rope 43.608189,-110.842047 43.608210,-110.841673 43.608127,-110.841095 43.608029,-110.840494 43.608021,-110.839868 43.608079,-110.839334 43.608247,-110.838781 43.608701,-110.837541 43.608935,-110.837046 43.609239,-110.836433 43.609325,-110.836071 43.609276,-110.835744
+
+# the way to Corbet's
+rope 43.596978,-110.869983 43.596897,-110.869784 43.596789,-110.869363 43.596699,-110.869004 43.596519,-110.868756 43.596276,-110.868620 43.596123,-110.868558
+
+# --- signs
+detail boards
+detail cars
+detail carpets
+sign warning 43.597401,-110.870713 287  WARNING / GIVE THIS SPECIAL MOUNTAIN / THE RESPECT IT DEMANDS!
+sign board 43.597290,-110.871020 300  RENDEZVOUS MOUNTAIN / 10,450 FEET
+sign board 43.596990,-110.870478 215  CORBET'S CABIN / WAFFLES
+sign warning 43.596040,-110.868880 75  CLIFF AREA / LOOK BEFORE YOU LEAP
+
+# --- to read on the way up. Run names: Jackson Hole News&Guide, "Resort notables left their names on the map of the mountain they defined"; Corbet's and the tram: Teton Gravity Research, Big Sky Journal
+note Aerial Tram = This tram takes 100 people at a time up 4,139 feet. The first one here opened in 1966 and ran for forty years.
+note Corbet's Couloir = Barry Corbet saw it on a climb in 1960 and said that someone would ski it one day. Lonnie Ball of the ski patrol did, in 1967.
+note S&S Couloir = After Charlie Sands and John Simms of the ski patrol. Neither will say which of them went first.
+note Pepi's Run = After Pepi Stiegler, Olympic slalom champion of 1964 and first director of the ski school. He cut it himself.
+note Werner = After Buddy Werner, one of the best American racers of his day, who was to have led the ski school here.
+note Coombs = After Doug Coombs, extreme skiing champion, who guided and skied here for years.
+note Dick's Ditch = After Dick Porter of the ski patrol, who was buried by an avalanche in this gully and lived.
+note Horn's Hole Traverse = After Rick Horn of the ski patrol, who skied into the hollow of a spring here and came home on two broken skis.
+note Rendezvous Bowl = A rendezvous was the summer fair where trappers sold their furs. You are likely to meet the wind here instead.
+note North Hoback = John Hoback, a trapper, guided the first party of fur traders through this country in 1811. His ridges are the last stop before the valley.
+note South Hoback = The Hobacks: three ridges, no lift, no groomer, and six hundred metres of descent.
+note North Colter Ridge = After John Colter, who left the Lewis and Clark expedition to trap beaver and may have walked through this valley in 1807.
+note Laramie Bowl = The bowls here have the names of Wyoming towns, the traverses those of its passes, and the ridges those of its explorers.
+note Togwotee Pass Traverse = Togwotee guided the Jones expedition over the pass east of the valley in 1873, and the pass got his name.
+note South Pass Traverse = South Pass is the low, easy gap where the Oregon Trail crossed the Rockies. This one is easy too, and nearly four kilometres long.
+note Teewinot = A Shoshone name for the Tetons, said to mean many pinnacles.
+note Gannett = Gannett Peak, in the Wind River Range, is the highest in Wyoming.
+note Gros Ventre = Eight hundred metres of descent from the gondola to the village, groomed all the way.
+note Sublette Quad = William Sublette, a trapper, called this valley Jackson's Hole after his partner David Jackson.
+note Sleeping Indian = Named like the mountain across the valley, which looks from here like a chief lying on his back.

@@ -1,0 +1,155 @@
+# Snowbird and Alta: corrections to OpenStreetMap, and runs that it lacks. Read by ./openski --import "Snowbird and Alta" (format: src/import.h, readRuns).
+#
+# Names and grades are those of the resort's 2026/27 winter trail map and trail report. The traced lines are not copied from the map: each goes down the ground
+# measured by lidar between two points chosen by where the map has the run, so it can be some tens of metres from the real one. This is a game map, not one to ski by.
+# Alta is on the same lift ticket and one ridge away, so its runs and lifts are here too, as OpenStreetMap has them.
+
+# --- Chip's Run, in pieces that meet end to end. The road from the summit is Upper Chip's; the winter map calls the summer trail below it Chip's Run / Phone 3 Road
+name 557342084  Upper Chip's Run
+name 994105793  Upper Chip's Run
+name 978281033  Chip's Access
+name 1335849279 Chip's Run                      # from the Peruvian chair to where the line on the map begins
+name 1037396996 Chip's Bypass
+rename Middle Chip's Run = Chip's Run
+rename Lower Chip's = Chip's Run
+rename Peruvian Gulch Trail = Chip's Run
+name 994105796  High Baldy Traverse             # along the ridge from the saddle; a summer trail on the map
+
+# --- Gad Valley: pieces of the summer road and older names, where the winter map has a run
+name 994105786  Roger's Run
+name 994105791  Roger's Run
+name 994105790  Fluffy Bunny
+rename Creek Road Route = Creek Road
+
+# --- as the trail map and the trail report spell them
+rename Path To Paradise = Path to Paradise
+rename Road To Provo = Road to Provo
+rename Boundry Chutes = Boundary Chutes
+rename Who Dunnit Ski Run = Who Dunnit
+rename Dick Bass = Bass Highway
+rename Dick Bass Highway = Bass Highway
+rename Condo & Bypas Road Parking Access Ski Run = Condo Bypass
+rename Condo & Bypass Rd. Parking Access = Condo Bypass
+rename Chickadee Lift = Chickadee
+rename Mid-Gad Lift = Mid-Gad
+rename Rustler Lift = Rustler Lodge Lift
+rename Snowpine Lift = Snowpine Lodge Lift
+
+# --- grades that differ on the trail map
+grade 261414388 intermediate  # Lazy Susan
+grade 261414395 intermediate  # Tiny Tiger
+grade 266494883 expert        # Upper Mach Schnell
+grade 445128732 intermediate  # Rothman Way
+
+# --- the road along the ridge is there twice; in winter it is the Path to Paradise and the Bookends Traverse
+skip 978281034
+skip 978281030
+skip 978281031
+
+# --- the conveyor through the Peruvian Tunnel: it runs inside the mountain, and here it would be drawn over the ridge
+skip 31845485
+
+# --- the line on the map goes over the rocks; this one goes between the same two points through the gaps in them
+skip 776844966
+trace expert    40.566430,-111.638890  40.562660,-111.636610  Chamonix Chutes
+
+# --- names that are none
+name 776839675  -
+name 1593716580 -
+
+# --- cat tracks across the hill
+track Upper Chip's Run
+track Chip's Bypass
+track Chip's Access
+track Rothman Way
+track Lupine Loop
+track Path to Paradise
+track Miner's Road
+track Creek Road
+track Bass Highway
+track Condo Bypass
+track Easy Street
+track Ballroom Traverse
+track East Baldy Traverse
+track Saddle Traverse
+
+# --- the line on the map goes over the Sunday Cliffs; on the trail map the chutes leave Altar Bowl and pass below them
+skip 776844959
+trace expert    40.550000,-111.638900  40.554230,-111.633310  Alimony Chutes
+
+# --- on the trail map, but not in OpenStreetMap
+trace advanced  40.568950,-111.667300  40.572590,-111.668560  Lower Tiger Tail
+trace advanced  40.568210,-111.661950  40.570650,-111.664750  Gad Gully
+trace advanced  40.570950,-111.666800  40.573300,-111.667700  Mozzarella Bowl
+trace advanced  40.574950,-111.658600  40.579300,-111.661700  Old Hollywood
+trace advanced  40.576250,-111.654800  40.578950,-111.656350  Old Same Place
+
+# --- Solitude, over the ridge to the north: only the upper ends of its runs would be on this map
+skip 400353161
+skip 1306006500
+skip 618352217
+skip 618355795
+skip 618355989
+skip 618356428
+skip 618358881
+skip 618358883
+skip 618365029
+skip 618365030
+skip 618365031
+skip 618365032
+skip 618391941
+skip 618584850
+skip 618584851
+skip 618584852
+skip 618584855
+skip 618584856
+skip 1125771402
+skip 1125771403
+skip 1125771404
+skip 1465441869
+skip 1465441870
+skip 1465441871
+skip 1465441872
+skip 1465441873
+skip 1465441874
+skip 1591795257
+
+# --- not in OpenStreetMap: the restaurant on Hidden Peak, the big hotel in its four parts of different height, and a lodge at Alta. Corners from the building points of the 2023 lidar
+building 40.561093,-111.644992 40.561093,-111.644838 40.561021,-111.644720 40.560895,-111.644791 40.560715,-111.644886 40.560706,-111.645063 40.560787,-111.645134 40.561021,-111.645063  The Summit
+building 40.581966,-111.655268 40.581957,-111.655126 40.582137,-111.654630 40.582353,-111.654630 40.582218,-111.655103 40.582164,-111.655232  The Cliff Lodge
+building 40.582137,-111.654630 40.582236,-111.654276 40.582434,-111.654134 40.582714,-111.653992 40.582885,-111.654087 40.582858,-111.654217 40.582407,-111.654441 40.582353,-111.654630  The Cliff Lodge
+building 40.582885,-111.654087 40.582714,-111.653992 40.582777,-111.653910 40.583002,-111.653768 40.583200,-111.653673 40.583200,-111.653957  The Cliff Lodge
+building 40.583200,-111.653957 40.583200,-111.653673 40.583317,-111.653662 40.583434,-111.653709 40.583371,-111.653933  The Cliff Lodge
+building 40.589756,-111.636901 40.589756,-111.636311 40.589593,-111.636311 40.589566,-111.636618 40.589557,-111.636960 40.589647,-111.636960 40.589647,-111.636901  Alta Lodge
+
+# --- the lower terminal of the tram, which the game builds itself; the foot of the Chickadee lift stands in it on the map
+skip 256023701
+
+# --- signs
+detail boards
+detail cars
+detail carpets
+sign board 40.561102,-111.645642 300  HIDDEN PEAK / 11,000 FEET
+sign gate 40.560190,-111.663335 235  GAD 2 TOURING GATE / 9,840 FEET
+sign board 40.567250,-111.632300 60  ALTA / SKIERS ONLY
+
+# --- to read on the way up. Run names: Ski Utah, "Snowbird trail names: Funky, historic, intimate"; the tram: snowbird.com and Ski Utah; Alta: alta.com, "The 8 Steepest Ski Runs at Alta", and Ski Utah
+note Aerial Tram = One cabin is red and the other blue. They climb 2,900 feet to Hidden Peak, and in summer you can ride on the roof.
+note Upper Chip's Run = The easiest way down from Hidden Peak. With Chip's Run below it, it is two and a half miles to the tram.
+note Chip's Run = After the son of a friend of the founder Dick Bass. He died in the Vietnam War.
+note Upper Silver Fox = After Ted Johnson, who bought up the old mining claims to start Snowbird. His hair had gone grey early.
+note Regulator Johnson = It sounds like the founder Ted Johnson, but it was a silver mine.
+note Junior's Powder Paradise = After Junior Bounous, the first director of the ski school here, now in the U.S. Ski Hall of Fame.
+note Dalton's Draw = After Charlie Dalton, a patroller at Alta who kept skiing over to this side.
+note Alice Avenue = After the wife of the founder Dick Bass, whom he called sweet Alice from Dallas.
+note Middle Bassackwards = After Dick Bass, who built Snowbird with Ted Johnson and later owned it.
+note Barry Barry Steep = Barry McLean lived in the canyon and named it. The names of some runs here were sold at an auction.
+note Tricep = Tom Trulock of the ski patrol fell on his chainsaw while clearing brush here, and gashed his arm.
+note Road to Provo = It heads south, and so would you on the way to Provo.
+note Phone 3 Shot = An emergency telephone stood on a post at the top, long before anyone carried one.
+note Blackjack Gully = After the Black Jack, a silver mine and the first of the old claims that Ted Johnson bought.
+note Gadzoom = A gad is the pointed tool with which miners broke ore. The valley is named after it too.
+note West 2nd South = After the street that was the red light district in the mining days.
+note Alf's High Rustler = The locals call it High Boy. Alf Engen's name was put in front only in the 1980s.
+note Eddie's High Nowhere = Eddie Morris taught skiing at Alta. Asked where he was hiking to, he always said: nowhere.
+note Collins = The first chair here opened in January 1939 and cost 25 cents a ride. It was made from an old ore tramway.

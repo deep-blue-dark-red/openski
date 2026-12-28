@@ -60,7 +60,7 @@ static std::vector<u8> httpGet(const std::string& url, u64 a = 0, u64 b = 0, int
     std::string k = url + strf("|%llu-%llu|", a, b) + postBody; u64 h = 1469598103934665603ull; for (unsigned char c : k) h = (h ^ c) * 1099511628211ull; std::string p = cacheDir() + strf("/%016llx-%zx", h, k.size());
     if (fileExists(p)) return readFile(p); auto d = httpFetch(url, a, b, maxTime, postBody); writeFile(p, d.data(), d.size()); return d; }
 static std::vector<u8> httpFetch(const std::string& url, u64 a, u64 b, int maxTime, const std::string& postBody) {
-    std::string t = tempPath(), q; std::vector<std::string> g = {"--max-time", strf("%d", maxTime), "-o", t}; if (b > a) { g.push_back("-r"); g.push_back(strf("%llu-%llu", a, b - 1)); }
+    std::string t = tempPath(), q; std::vector<std::string> g = {"--max-time", strf("%d", maxTime), "-o", t}; if (b > a) { g.push_back("-r"); g.push_back(strf("%llu-%llu", a, b - 1)); g[1] = strf("%d", maxTime * 20); for (const char* k : {"--speed-limit", "1500", "--speed-time", "40"}) g.push_back(k); /* pieces of a large file: given up when nothing more comes, not because the line is slow */ }
     if (!postBody.empty()) { q = t + ".q"; writeFile(q, postBody.data(), postBody.size()); g.push_back("--data-urlencode"); g.push_back("data@" + q); }
     g.push_back(url); int rc = runCurl(g); std::vector<u8> d; if (rc == 0 && fileExists(t)) d = readFile(t); unlink(t.c_str()); if (!q.empty()) unlink(q.c_str()); if (rc) fail("download failed (curl %d): %s", rc, url.c_str()); return d; }
 static bool httpExists(const std::string& url) { return runCurl({"-I", "--max-time", "15", "-o", "/dev/null", url}) == 0; }

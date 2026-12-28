@@ -15,8 +15,8 @@ static float gnoise3(vec3 p, u32 seed) { // gradient noise, about -1 .. 1
     return 2.6f * lerpf(lerpf(lerpf(r[0], r[1], u), lerpf(r[2], r[3], u), v), lerpf(lerpf(r[4], r[5], u), lerpf(r[6], r[7], u), v), w); }
 
 struct Bedrock {
-    vec3 up = vec3(0, 1, 0), across = vec3(1, 0, 0), along = vec3(0, 0, 1); /* square to the beds, and two directions within them */ float flat = .36f; int kind = 0; // flat: thickness of a block over its width; kind: 0 grey bedded limestone, 1 rusty slate and quartzite standing on edge, 2 dark massive granite and greenstone, broken along steep joints
-    void set(int k) { kind = k; up = normalize(k == 2 ? vec3(.80f, .42f, -.43f) : k ? vec3(-.60f, .52f, .61f) : vec3(.06f, 1, -.055f)); flat = k == 2 ? .72f : k ? .42f : .34f; across = normalize(cross(up, vec3(.31f, .05f, 1))); along = cross(across, up); }
+    vec3 up = vec3(0, 1, 0), across = vec3(1, 0, 0), along = vec3(0, 0, 1); /* square to the beds, and two directions within them */ float flat = .36f; int kind = 0; // flat: thickness of a block over its width; kind: 0 grey bedded limestone, 1 rusty slate and quartzite standing on edge, 2 dark massive granite and greenstone, broken along steep joints, 3 tan limestone and dolomite in thick beds, as in the Tetons, 4 brown quartzite and shale that dip to the north-east, as in the Wasatch
+    void set(int k) { kind = k; up = normalize(k == 4 ? vec3(.30f, .80f, -.52f) : k == 3 ? vec3(-.17f, 1, -.02f) /* the range is tilted to the west */ : k == 2 ? vec3(.80f, .42f, -.43f) : k ? vec3(-.60f, .52f, .61f) : vec3(.06f, 1, -.055f)); flat = k == 4 ? .50f : k == 3 ? .44f : k == 2 ? .72f : k ? .42f : .34f; across = normalize(cross(up, vec3(.31f, .05f, 1))); along = cross(across, up); }
     static constexpr float SIZE[4] = {13, 4.8f, 1.75f, .66f}, AMP[4] = {2.1f, .95f, .36f, .13f};
     // Metres the rock stands out from the smooth ground at p, about -2 .. 2. fine: blocks smaller than this are left out. tone: the shade of the block, 0..1.
     float relief(vec3 p, float fine, float* tone = nullptr) const {
