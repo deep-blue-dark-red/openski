@@ -26,7 +26,7 @@ inline void basis(float3 n, thread float3& t, thread float3& b) { float s = n.z 
 
 struct GOut { float4 albedo [[color(0)]]; float4 normal [[color(1)]]; float4 mat [[color(2)]]; float dist [[color(3)]]; float2 vel [[color(4)]]; };
 // Material ids stored in mat.x
-constant float M_SNOW = 1, M_ROCK = 2, M_LEAF = 3, M_CLOTH = 4, M_GLOSS = 5, M_MIRROR = 6, M_WOOD = 7, M_GLOW = 8;
+constant float M_SNOW = 1, M_ROCK = 2, M_LEAF = 3, M_CLOTH = 4, M_GLOSS = 5, M_MIRROR = 6, M_WOOD = 7, M_GLOW = 8, M_NYLON = 9;
 inline float2 velocity(float4 now, float4 prev) { return (now.xy / now.w - prev.xy / prev.w) * float2(.5, -.5); } // UV space, current minus previous
 
 // ---- terrain sampling: must agree with world.h ----

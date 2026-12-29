@@ -1,0 +1,45 @@
+// parafoil.h - the wing of the parachute cheat, its lines, and the pack it lives in
+//
+// The canopy is a ram-air wing: 28 cells side by side, each blown up between two ribs and open at the nose, bent into an arc about the skier with the tips turned down.
+// Origin between the shoulders, where the risers are hooked in: +Y along the lines to the middle of the wing, -Z the way it flies, +X to the right.
+#pragma once
+#include "drafts.h"
+#include "structures.h"
+
+namespace build3d {
+static const int NYLON = 9; // thin cloth that the sun shines through: see shadeSurface in light.metal
+struct Foil { static constexpr int CELLS = 28; static constexpr float LINE = 5.6f; vec3 riser[2] = {vec3(-.21f, 0, 0), vec3(.21f, 0, 0)}, fan[2] = {vec3(-.62f, 2.7f, .62f), vec3(.62f, 2.7f, .62f)} /* where the brake lines come together */;
+    static float chord(float s) { return 2.30f * std::sqrt(1 - .78f * s * s); }
+    static vec3 at(float s, float u, float side, float puff = 0) { // s: -1..1 from tip to tip, u: 0 nose .. 1 tail, side: 1 upper, -1 lower skin; puff: how far the air pushes the cloth out between the ribs
+        const float c = chord(s), k = s * s, a = s * (.70f + .20f * k), x = clampv(u, 0.f, 1.f), t = .175f * (1 - .25f * k), y0 = 5 * t * (.2969f * std::sqrt(x) - .1260f * x - .3516f * x * x + .2843f * x * x * x - .1036f * x * x * x * x), m = .035f, p = .32f, camber = x < p ? m / (p * p) * (2 * p * x - x * x) : m / sq(1 - p) * (1 - 2 * p + 2 * p * x - x * x), y = c * (camber + side * y0 * (1 + .16f * puff)) + side * .020f * puff * smoothstep(0, .12f, x) * smoothstep(1, .75f, x), r = LINE + y; return vec3(r * std::sin(a), r * std::cos(a), (x - .27f) * c + .30f * k); }
+    static float rib(int i) { return 2.f * i / CELLS - 1; } };
+// The cloth ripples in the wind (vObj in objects.metal): what moves carries its place on the wing in its texture coordinates, u from nose to tail and s from tip to tip
+static const int SAIL = 4; static float loopTag(int k, float u) { return 1 + k + std::min(u, .999f); } // the end of a line that is sewn to rib k
+static MeshData parafoil(float q = 1) {
+    Mesher b; b.q = q; const Foil W; const int nu = q > .8f ? 6 : q > .4f ? 3 : 1, N = Foil::CELLS; const u32 ny = MeshData::packM(NYLON, .52f, 0, SAIL), cl = mt(CLOTH, .9f), in_ = MeshData::packM(CLOTH, .9f, 0, SAIL), ln = MeshData::packM(GLOSS, .6f, 0, 3); auto cord = [&](vec3 a, vec3 c, float r, vec3 col, int S, float tag = 0 /* where its far end is sewn on */) { const size_t n = b.m.v.size(); b.tube(a, c, r, r, col, ln, S, false); for (size_t i = n; i < b.m.v.size(); i++) { b.m.v[i].u = r; b.m.v[i].v = i >= (n + b.m.v.size()) / 2 ? tag : 0; } }; size_t mark = 0; auto begin = [&] { mark = b.m.v.size(); }; auto place = [&](const std::function<vec2(float, float)>& f) { for (size_t i = mark; i < b.m.v.size(); i++) { vec2 q = f(b.m.v[i].u, b.m.v[i].v); b.m.v[i].u = q.x; b.m.v[i].v = q.y; } }; /* the shader keeps these from getting thinner than a pixel */ const vec3 ORANGE(.93f, .37f, .07f), WHITE(.93f, .93f, .92f), DARK(.13f, .14f, .17f), SUN(.97f, .66f, .10f), LINEC(.60f, .58f, .55f);
+    // the skins, cell by cell, with a chevron sewn across them
+    for (int i = 0; i < N; i++) { const float s0 = Foil::rib(i), s1 = Foil::rib(i + 1), mid = std::fabs(s0 + s1) * .5f; auto cut = [&](float s, int k) { const float a = std::fabs(s); return k == 0 ? 0.f : k == 1 ? .16f + .30f * a : k == 2 ? .30f + .34f * a : k == 3 ? .40f + .36f * a : 1.f; }; const bool tip = mid > .86f;
+        for (int side = 1; side >= -1; side -= 2) for (int k = 0; k < 4; k++) { const vec3 col = tip ? DARK : k == 1 ? WHITE : k == 2 ? SUN : ORANGE; const int nv = std::max(1, (int)std::lround((k == 0 ? 8 : k == 3 ? 12 : 3) * q)); auto where = [&](float u, float v) { const float s = lerpf(s0, s1, u), a = std::max(cut(s, k), side < 0 ? .055f : 0.f), e = cut(s, k + 1), w = k ? v : std::pow(v, 1.7f) /* closer together round the nose */; return vec2(a + (e - a) * w, s); }; auto skin = [&](float u, float v) { const vec2 q = where(u, v); return Foil::at(q.y, q.x, (float)side, nu > 1 ? std::pow(std::max(0.f, std::sin(PI * u)), .75f) : .6f); }; begin(); b.surface(nu, nv, skin, [&](float, float) { return col; }, ny, side > 0 ? 1.f : .92f); place(where); }
+        { auto in = [&](float u, float v) { const float s = lerpf(s0, s1, u); return mix(Foil::at(s, .030f, 1), Foil::at(s, .085f, -1), v) + vec3(0, 0, .03f * std::sin(PI * v)); }; begin(); b.surface(1, 2, in, [&](float, float) { return DARK * .35f; }, in_, .35f); place([&](float u, float v) { return vec2(lerpf(.03f, .085f, v), lerpf(s0, s1, u)); }); } } // the dark of the open nose
+    if (b.mid()) for (int i = 0; i <= N; i++) { const float s = Foil::rib(i); begin(); b.quad(Foil::at(s, .002f, 1), Foil::at(s, .06f, 1), Foil::at(s, .10f, -1), Foil::at(s, .055f, -1), std::fabs(s) > .86f ? DARK : ORANGE, ny, 1, 1, .8f); place([&](float u, float) { return vec2(.03f + .04f * u, s); }); } // ribs show in it
+    for (int e = -1; e <= 1; e += 2) { auto end = [&](float u, float v) { return mix(Foil::at((float)e, u, 1), Foil::at((float)e, std::max(u, .055f), -1), v); }; begin(); b.surface(b.fine() ? 16 : 6, 1, end, [&](float, float) { return DARK; }, ny); place([&](float u, float) { return vec2(u, (float)e); }); }
+    // lines: from four rows of loops on the lower skin, gathered twice on the way down, to a riser on each side
+    const float r0 = q > .8f ? .0030f : .0042f, r1 = r0 * 1.35f; static const float row[4] = {.07f, .30f, .55f, .79f}; static const int out[5] = {1, 4, 7, 10, 13};
+    for (int e = 0; e < 2; e++) { const float sg = e ? 1.f : -1.f; auto loop = [&](int k, float u) { return Foil::at(sg * 2.f * k / N, u, -1); }; auto tag = [&](int k, float u) { return loopTag(N / 2 + (e ? k : -k), u); }; const vec3 hook = W.riser[e]; auto link = [&](int r) { return hook + vec3(sg * .035f, .46f, -.045f + .035f * r); };
+        for (int r = 0; r < 4; r++) { const vec3 L = link(r); for (int g = 0; g < 3; g++) { const int a = out[g * 2 > 4 ? 4 : g * 2], c = g < 2 ? out[g * 2 + 1] : a; const vec3 A = loop(a, row[r]), C = loop(c, row[r]), J = mix(L, (A + C) * .5f, .66f); cord(L, J, r1, LINEC, 5); if (b.mid()) { cord(J, A, r0, LINEC, 4, tag(a, row[r])); if (c != a) cord(J, C, r0, LINEC, 4, tag(c, row[r])); } } b.sweep({hook + vec3(0, 0, -.012f + .008f * r), mix(hook, L, .35f), L}, .0125f, .0020f, 5, r ? DARK * 1.2f : SUN * .8f, cl, 8); }
+        const vec3 F = W.fan[e]; for (int k : {2, 5, 8, 11, 13}) cord(F, loop(k, .985f), r0, SUN * .8f, 4, tag(k, .985f)); }
+    return b.m; }
+static MeshData brakeLine() { Mesher b; b.tube(vec3(0, 0, 0), vec3(0, 1, 0), 1, 1, vec3(.78f, .53f, .08f), MeshData::packM(GLOSS, .6f, 0, 3), 6, false); for (auto& v : b.m.v) v.u = .0040f; return b.m; } // a metre long and a metre thick: scaled to reach from the hand to the fan
+static MeshData chutePack(float q = 1) { // on the skier's back, in the space of the unposed body
+    Mesher b; b.q = q; const u32 cl = mt(CLOTH, .8f), gl = mt(GLOSS, .45f); const vec3 DARK(.16f, .17f, .20f), ORANGE(.93f, .37f, .07f); auto lean = [](vec3 p) { p.z += .10f * sq((p.y - 1.24f) / .25f) * -.25f + .012f * std::cos(p.x * 9); return p; };
+    b.rbox(vec3(0, 1.235f, .205f), vec3(.150f, .205f, .070f), .045f, DARK, cl, 1, 5, lean); b.rbox(vec3(0, 1.275f, .268f), vec3(.112f, .120f, .018f), .016f, ORANGE, cl, 1, 4, lean); if (b.mid()) { b.rbox(vec3(0, 1.130f, .272f), vec3(.030f, .012f, .010f), .006f, vec3(.55f), gl); for (int s = -1; s <= 1; s += 2) b.sweep(b.bend({vec3(s * .105f, 1.405f, .150f), vec3(s * .118f, 1.500f, .060f), vec3(s * .124f, 1.490f, -.060f), vec3(s * .120f, 1.360f, -.142f), vec3(s * .130f, 1.180f, -.158f), vec3(s * .158f, 1.075f, -.090f), vec3(s * .150f, 1.085f, .060f), vec3(s * .120f, 1.090f, .190f)}, .07f), .022f, .0045f, 5, DARK, cl, 10); }
+    return b.m; }
+}
+
+// What the player sees of the air when the parafoil is out: ice crystals that go where the air goes, most of them where it rises fastest
+struct Glitter {
+    struct G { vec3 p, v; float age, life, size, seed; }; std::vector<G> all; Rng r{311}; float due = 0;
+    void step(float dt, const Drafts& d, vec3 me, vec3 v, bool on) {
+        size_t k = 0; for (auto& a : all) { a.age += dt; if (a.age > a.life || length(a.p - me) > 45) continue; a.v += (d.at(a.p) - a.v) * std::min(1.f, 2 * dt); a.p += a.v * dt; if (a.p.y > d.w->height(a.p.x, a.p.z)) all[k++] = a; } all.resize(k); if (!on) { due = 0; return; }
+        for (due += dt * 150; due > 1; due -= 1) { G a; a.age = 0; a.seed = r.f(); const float t = r.f() * TAU, R = 3 + 32 * std::sqrt(r.f()); a.p = me + v * 1.1f + vec3(R * std::cos(t), r.range(-12, 11), R * std::sin(t)); a.size = r.range(.006f, .017f); a.life = r.range(2, 5); a.v = d.at(a.p); if (r.f() < .15f + .4f * a.v.y && all.size() < 900) all.push_back(a); } }
+    void gather(std::vector<ParticleCPU>& o) const { for (auto& a : all) { const float t = a.age / a.life; o.push_back({a.p, a.size, a.v, 0, .95f * smoothstep(0, .3f, t) * (1 - smoothstep(.5f, 1, t)), a.seed, 2, a.age}); } } };

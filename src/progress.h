@@ -31,7 +31,7 @@ struct Profile {
 };
 
 // The run in progress
-struct Lap { int route = -1; float t = 0, s = 0, off = 0, top = 0, air = 0, penalty = 0; int falls = 0, score = 0, gatesHit = 0, gatesMissed = 0; size_t i = 0; bool race = false; std::vector<GhostFrame> rec; size_t nextGate = 0; bool active() const { return route >= 0; } };
+struct Lap { int route = -1; float t = 0, s = 0, off = 0, top = 0, air = 0, penalty = 0; int falls = 0, score = 0, gatesHit = 0, gatesMissed = 0; size_t i = 0; bool race = false, cheated = false; std::vector<GhostFrame> rec; size_t nextGate = 0; bool active() const { return route >= 0; } };
 struct Gate { vec2 c, dir; float s, half; bool red; int state = 0; };
 static std::vector<Gate> setGates(const Route& r, const World& w) { std::vector<Gate> g; float pace = r.len / std::max(1.f, r.gold), gap = clampv(pace * 2.9f, 38.f, 68.f), s = 48; // about three seconds apart at gold-medal pace
     int k = 0; while (s < r.len - 25) { vec2 t, c = r.at(s, &t), n(-t.y, t.x); float o = (k & 1 ? 1.f : -1.f) * (r.track ? 1.6f : r.diff == Green ? 3.6f : r.diff == Blue ? 4.4f : 3.6f); for (int q = 0; q < 4 && w.mask(w.maskA, c.x + n.x * o * 1.8f, c.y + n.y * o * 1.8f).y > .15f; q++) o *= .6f; Gate a; a.c = c + n * o; a.dir = t; a.s = s; a.half = 3.6f; a.red = !(k & 1); g.push_back(a); s += gap * (1 + .25f * hash01(k, (int)r.len, 5)); k++; } return g; }

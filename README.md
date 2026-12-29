@@ -102,6 +102,14 @@ Cornices hang over the lee side of the ridges. You can ski out onto the roof and
   </tr>
 </table>
 
+### Cheats
+
+**Cheats** in the menu has three switches. They stay on until you quit, also when you travel to another mountain. While one is on nothing counts: no best times, medals, goals or points.
+
+- **Huge air**: jumps throw you about 8 m up, lips throw you further than they should, and your legs take any landing. You can still land sideways and fall.
+- **Parachute**: press **Space** in the air, or just after a jump, to open a parafoil. **A** and **D** turn, **W** tips it into a dive that trades height for speed, up to about 110 km/h (let go to swoop up again), **S** brakes, and **Space** lets go of it again. It is carried by the air: up where the wind meets a slope, up in the thermals over rock and slopes in the sun, down in the lee. Take your hands off and it looks for rising air by itself. Green arrows show the nearest columns, and ice crystals drift with the air around you.
+- **No fall**: whatever would have been a fall becomes a hop. You bounce over rocks and slip round trees.
+
 ### Controls
 
 | Key | |
@@ -112,6 +120,7 @@ Cornices hang over the lee side of the ridges. You can ski out onto the roof and
 | S | wedge when slow, hockey stop when fast |
 | Space | hold and release to jump; get up; skip a lift ride |
 | A D, W S in the air | spin, flip |
+| Space in the air | open or let go of the parafoil (with the Parachute cheat) |
 | R, L, E | run again, back to a lift, board the lift you are at |
 | C, mouse drag | camera (chase, close, goggles, drone), look around |
 | M, Tab | trail map, goals |
@@ -198,6 +207,7 @@ The names and their order along each ridge are from the resort's trail map. The 
 ./openski --bots 24            # racing bots on 24 courses: times, medals, and the cause of every fall
 ./openski --falls              # 24 falls (or --falls 480): a falling body never gains energy, slides and stops
 ./openski --crags              # cornices can be skied off, rocks stop you, runs are clear of them, and what is drawn is what you hit
+./openski --cheats             # huge air can be landed, no fall means none whatever the keys, the parafoil glides, dives, climbs with the hands off and lands
 ./openski --slides             # slides on smooth slopes: what lets go, how far it runs, that no snow is lost
 ./openski --people             # a day in the life of the other skiers, and their save file; an aerial tram, if there is one; whether any lift touches a house
 ./openski --selftest           # a scripted play-through: menus, race, lift, falls, night
@@ -213,7 +223,8 @@ These measure or draw something to look at. Pictures go to `build/`, or to the f
 ./openski --slides mountain    # the black runs of the resort, with and without moving snow
 ./openski --tour               # times nine demanding scenes against the 60 fps budget
 ./openski --photo larch chair  # high-quality stills: corduroy larch peaks powder chair, crystal cpr ribs cornice dusk, heaven aerial peak2peak rendezvous, corbets tram couloir massif village gate, hidden cirque basin lodge
-./openski --turntable helmet   # a model by itself: skier helmet goggles chair bubble gondola cabin tram dock tower lattice terminal (no name: all of them)
+./openski --turntable helmet   # a model by itself: skier helmet goggles chair bubble gondola cabin tram dock tower lattice terminal wing pack (no name: all of them)
+./openski --cheatstrip         # huge air, a rock, the parafoil from its opening to the landing, and the page of cheats (--only "menu air rock open fly sail land")
 ./openski --daystrip           # one view through a day and a night (--weather 0..5, --day 1..365)
 ./openski --snowstrip          # the snow surface as the player sees it, groomed and not (--only "groomed ungroomed", or --run "Quasar,Piccolo" --at 0.35 --weather 0..5 --cam 0..3)
 ./openski --slidestrip         # one slide from release to rest (--hour H, --cam 0 for the player's view, 2 from far off, --least 400 for a big one, --full at the size of the game)
