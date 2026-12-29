@@ -35,6 +35,10 @@ Days and nights pass, sixty other skiers go about their own day, and loose snow 
   </tr>
 </table>
 
+## Licence
+
+Please read [LICENCE.md](LICENCE.md): OpenSki has a non-standard, restrictive licence.
+
 ## Install
 
 macOS 15 or later on Apple silicon.
