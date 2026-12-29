@@ -32,7 +32,7 @@ inline float2 velocity(float4 now, float4 prev) { return (now.xy / now.w - prev.
 // ---- terrain sampling: must agree with world.h ----
 struct Terrain { texture2d<float> hNear; texture2d<float> hMid; texture2d<float> hOuter; texture2d<float> gNear; texture2d<float> gMid; texture2d<float> gOuter;
     texture2d<float> maskA; texture2d<float> maskB; texture2d<float> lateral; texture2d<float> cover; texture2d<float> canopy; texture2d<float> tile0; texture2d<float> tile1; texture2d<float> tile2;
-    texture2d<float> deformN; texture2d<float> deformW; texture2d<float> shadowNear; texture2d<float> shadowMid; texture2d<float> skyVis; texture2d<float> powder; texture2d<float> sluff; texture2d<float> rock; };
+    texture2d<float> deformN; texture2d<float> deformW; texture2d<float> shadowNear; texture2d<float> shadowMid; texture2d<float> skyVis; texture2d<float> powder; texture2d<float> sluff; texture2d<float> rock; texture2d<float> avG; texture2d<float> avA; texture2d<float> avC; };
 constant float NEAR_CELL = 2.5, MID_CELL = 10, OUT_CELL = 60;
 inline float2 uvNear(float2 p) { return (p / NEAR_CELL + 2048.5) / 4096; }
 inline float2 uvMid(float2 p) { return (p / MID_CELL + 2048.5) / 4096; }
@@ -50,6 +50,20 @@ inline float3 bumps(float2 p, float2 d) { const float C = 3.1, K = 3.2; float n 
 inline float bumpSize(constant Frame& F, float mask) { return mask * (1 - .4 * sat(F.snow.x * 3)); } // new snow fills the troughs
 // Fraction of the sun's disc that clears the terrain (and far tree canopy) at a point. Maps hold the shadow heights cast by the disc's lower and upper edges.
 inline float farShadow(constant Terrain& T, float3 w, bool useNear) { float2 m = T.shadowMid.sample(sLin, uvMid(w.xz), level(0)).xy; float s = sat((w.y - m.y + 3) / max(m.x - m.y, 5.)); float k = nearWeight(w.xz); if (useNear && k > 0) { float2 n = T.shadowNear.sample(sLin, uvNear(w.xz), level(0)).xy; s = min(s, mix(1., sat((w.y - n.y + .6) / max(n.x - n.y, 1.2)), k)); } return s; }
+
+// ---- big avalanches (avalanche.h): the ground they have changed. Must match Avalanche::look() ----
+constant float AVAL_SPAN = 4915.2; // m, the map before it repeats: AvalPatch::WINDOW tiles
+inline float avalFade(constant Frame& F, float2 w) { if (F.aval.w <= 0) return 0; float2 c = abs(w - F.aval.xy); return 1 - smoothstep(F.aval.z - 120, F.aval.z - 20, max(c.x, c.y)); }
+inline float avalBlocks(float2 p, float size, uint seed) { p /= size; int2 c = int2(floor(p - .5)); float top = 0; for (int k = 0; k < 4; k++) { int2 i = c + int2(k & 1, k >> 1); uint h = hash2i(i, seed); float2 e = p - (float2(i) + .5 + (float2(h & 1023, h >> 10 & 1023) / 1023. - .5) * .8); if (dot(e, e) > .42) continue; float q = float(h >> 22) / 1023.; float2 cs = float2(h & 255, h >> 8 & 255) / 255. - .5; cs *= rsqrt(dot(cs, cs) + 1e-4); float u = abs(dot(cs, e)), v = abs(cs.x * e.y - cs.y * e.x) * (1.1 + .9 * float(h >> 14 & 255) / 255.), d = max(max(u, v), .74 * (u + v)); top = max(top, q * q * (1 - smoothstep(.10 + .24 * q, .22 + .30 * q, d)) * (1 + .7 * dot(cs, e))); } return top; }
+inline float avalRubble(float2 w, float px) { return (px < 1.4 ? .52 * (1 - smoothstep(.6, 1.4, px)) * avalBlocks(w, 3.6, 715) : 0.) + (px < .6 ? .26 * (1 - smoothstep(.25, .6, px)) * avalBlocks(w, 1.5, 717) : 0.) + (px < .24 ? .11 * (1 - smoothstep(.10, .24, px)) * avalBlocks(w, .62, 719) : 0.); }
+inline float3 avalAt(constant Terrain& T, constant Frame& F, float2 w, float px) { // change in height, how disturbed (0 or 1 but for the rim), how churned
+    float k = avalFade(F, w); if (k <= 0) return 0; const float n = 1024; float2 x = w / AVAL_SPAN * n - .5, i = floor(x), f = x - i, q = 1 - f; float2 w0 = q * q * q / 6, w1 = (3 * f * f * f - 6 * f * f + 4) / 6, w2 = (3 * q * q * q - 6 * q * q + 4) / 6, w3 = f * f * f / 6; float2 s0 = w0 + w1, s1 = w2 + w3, a = (i - .5 + w1 / s0) / n, b = (i + 1.5 + w3 / s1) / n;
+    float3 h = mix(mix(T.avG.sample(sRep, float2(b.x, b.y), level(0)).xyz, T.avG.sample(sRep, float2(a.x, b.y), level(0)).xyz, s0.x), mix(T.avG.sample(sRep, float2(b.x, a.y), level(0)).xyz, T.avG.sample(sRep, float2(a.x, a.y), level(0)).xyz, s0.x), s0.y); if (h.y < .08) return 0;
+    float on = 1; if (h.y < .80) on = smoothstep(.45, .55, h.y + (px < 4 ? .17 * gnoise(w / 6.5, 711) + (px < 1.5 ? .07 * gnoise(w / 1.9, 713) : 0.) : 0.)); if (on <= 0) return 0; const float d = h.x / h.y, much = min(h.z, 1.) * smoothstep(-.55, .45, d); float r = 0;
+    if (px < 1.4 && much > .01) { const float4 c = T.avC.sample(sRep, w / AVAL_SPAN, level(0)); const float2 u = c.x > .03 ? c.yz / c.x : float2(0); if (dot(u, u) < .02) r = avalRubble(w, px); else { /* while it flows its lumps go with it */ const float t = F.cam.w * .7, f0 = fract(t), f1 = fract(t + .5); r = 1.2 * mix(avalRubble(w - u * (f0 / .7), px), avalRubble(w - u * (f1 / .7), px), abs(2 * f0 - 1)); } }
+    return float3(on * (d + r * much), on, h.z * on) * k; }
+inline float avalPush(constant Terrain& T, constant Frame& F, float2 w) { return avalFade(F, w) > .5 ? T.avC.sample(sampler(filter::nearest, address::repeat), w / AVAL_SPAN, level(0)).w : 0.; } // kPa
+inline float2 avalWind(constant Terrain& T, constant Frame& F, float2 w) { if (F.aval.w < 1.5 || avalFade(F, w) <= 0) return 0; float4 a = T.avA.sample(sRep, w / AVAL_SPAN, level(0)); return a.x > .02 ? a.zw / a.x * sat(a.x * 3) : float2(0); }
 
 // ---- atmosphere (Hillaire 2020), kilometres ----
 constant float RG = 6361.2, RT = 6460;

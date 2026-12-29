@@ -31,13 +31,13 @@ static const PhotoPreset kPhotos[] = {
     {"lodge", "", 1400, 933, -560, -1900, 25, 130, 0, 70, 200, 30, 0, "snowbirdandalta"},
 };
 // The view behind the title: a place anyone who has skied there would know. The menu covers the left third, so the landmarks stand to the right of it.
-struct Cover { const char *mountain /* part of its name */, *weather /* see photoWeather */; float x, z, agl, yaw, pitch, fov /* horizontal */, hour, ahead, aside /* where the skier stands, seen from the camera, in metres */, faces /* degrees off the view */; };
+struct Cover { const char *mountain /* part of its name */, *weather /* see photoWeather */; float x, z, agl, yaw, pitch, fov /* horizontal */, hour, ahead, aside /* where the skier stands, seen from the camera, in metres */, faces /* degrees off the view */; }; // skiing starts right there: it takes snow that goes down the way the skier faces, and room to turn
 static const Cover kCovers[] = {
-    {"Louise", "front", -250, -350, 2.5f, 206.5f, -4, 62, 9.7f, 10.5f, 5.2f, 6}, // the front side: Mount Temple, Fairview, and Mount Victoria above the lake
-    {"Kicking Horse", "dusk", 201, 1289, 2.4f, 272, -3, 76, 18.3f, 7, 3.5f, 8}, // Terminator ridge at dusk: the lights of the Eagle's Eye, CPR Ridge, Blue Heaven
+    {"Louise", "front", -250, -350, 2.5f, 206.5f, -4, 62, 9.7f, 10.5f, 5.2f, 24 /* between the trees */}, // the front side: Mount Temple, Fairview, and Mount Victoria above the lake
+    {"Kicking Horse", "dusk", 201, 1289, 2.4f, 272, -3, 76, 18.3f, 7, 3.5f, -9 /* left of the rocks */}, // Terminator ridge at dusk: the lights of the Eagle's Eye, CPR Ridge, Blue Heaven
     {"Whistler", "coast", -1400, 1120, 2.4f, 58, -2, 74, 13.2f, 9, 1.7f, 8}, // beside the Roundhouse: the Peak 2 Peak setting out for Blackcomb, 7th Heaven and Blackcomb Peak
     {"Snowbird", "wasatch", 385, 640, 2.4f, 318, -3, 74, 14.2f, 9.5f, 2.6f, 9}, // Hidden Peak: a tram cabin coming up past the last tower, and Mount Superior across Little Cottonwood Canyon
-    {"Jackson", "teton", -1040, -430, 2.4f, 238, 15.2f, 72, 9.9f, 9.5f, 2.6f, 9}, // Tensleep Bowl: Corbet's Couloir between its cliffs, and the tram passing over it
+    {"Jackson", "teton", -1040, -430, 2.4f, 238, 15.2f, 72, 9.9f, 9.5f, 2.6f, 93 /* across the slope: straight on is uphill */}, // Tensleep Bowl: Corbet's Couloir between its cliffs, and the tram passing over it
 };
 static const Cover* findCover(const std::string& mountain) { for (auto& c : kCovers) if (mountain.find(c.mountain) != std::string::npos) return &c; return nullptr; }
 static vec3 dirAzEl(float az, float el) { float a = radians(az), e = radians(el); return {std::sin(a) * std::cos(e), std::sin(e), -std::cos(a) * std::cos(e)}; }

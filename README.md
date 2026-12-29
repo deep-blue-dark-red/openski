@@ -67,6 +67,8 @@ clang++ -std=c++17 -O2 openski.cpp src/render/renderer.mm -fobjc-arc -o openski 
 
 Every named run is timed as soon as you ski into it. Finish it for a medal, then press **R** to go again against the ghost of your best time, or **L** to be put on a lift back up. Races add a countdown and gates. Gondolas with a middle station carry on through it unless you press **Space** to get off, and the Peak 2 Peak can be ridden from either end. An aerial tram has only two cabins, but you never have to wait for one. Airs, spins, clean carves and near misses build a style chain that a fall wipes out. Three goals are always active.
 
+**Ski** goes on from the title picture: you stand where the skier in it stands, at that hour and in that weather, until you press a key. Each start is a new day if it was later than that when you stopped. Kicking Horse opens at dusk, so it soon gets dark there; `]` turns the clock on to the morning.
+
 Progress is saved in `~/Library/Application Support/OpenSki`. The file ending in `-people.txt` holds the clock and the other skiers; delete it while the game is closed to start them afresh.
 
 ![Bubble chairlift at Lake Louise](images/chair.jpg)
@@ -87,6 +89,8 @@ Every turn throws powder that billows, hangs and drifts on the wind, even from a
 
 Deep snow on steep ground can also slide. In Valley inversion, Snowing and Storm weather, slopes above about 25 degrees that are not groomed, which means most black runs, can let go as you ski them. Most slides are small. Where deep snow lies on one unbroken weak layer, the crack runs on and a whole slope goes: up to about 2,000 cubic metres, under a cloud of powder. That happens mostly in Storm weather. A slide pushes you along and a deep one takes you off your feet, so ski out to the side and keep moving. The scars and debris stay until you quit.
 
+Rarely, a whole bowl breaks away: tens to hundreds of thousands of cubic metres, at up to 180 km/h, for a kilometre or two. It leaves a wall of snow where it broke, flattens the forest in its way and pushes a cloud of powder ahead that can stand 100 m high and hangs in the valley for minutes. If you set one off, you have a few seconds while the slab still carries you. The blast of the cloud alone can knock you over. In snowy weather one goes by itself now and then, somewhere in the distance but never above you. To see one whenever you like, switch on **Avalanches** under Cheats.
+
 <img src="images/powder.jpg" alt="Powder turn above valley fog at Lake Louise" width="560">
 
 ### Rock and cornices
@@ -104,11 +108,12 @@ Cornices hang over the lee side of the ridges. You can ski out onto the roof and
 
 ### Cheats
 
-**Cheats** in the menu has three switches. They stay on until you quit, also when you travel to another mountain. While one is on nothing counts: no best times, medals, goals or points.
+**Cheats** in the menu has four switches. They stay on until you quit, also when you travel to another mountain. While one is on nothing counts: no best times, medals, goals or points.
 
 - **Huge air**: jumps throw you about 8 m up, lips throw you further than they should, and your legs take any landing. You can still land sideways and fall.
-- **Parachute**: press **Space** in the air, or just after a jump, to open a parafoil. **A** and **D** turn, **W** tips it into a dive that trades height for speed, up to about 110 km/h (let go to swoop up again), **S** brakes, and **Space** lets go of it again. It is carried by the air: up where the wind meets a slope, up in the thermals over rock and slopes in the sun, down in the lee. Take your hands off and it looks for rising air by itself. Green arrows show the nearest columns, and ice crystals drift with the air around you.
+- **Parachute**: press **Space** in the air, or just after a jump, to open a parafoil. **A** and **D** turn, **W** or the up arrow tips the sail over its nose: it shoots ahead, from 40 to 70 km/h within a second, and then dives at up to about 120 km/h (let go to swoop up again), **S** brakes and brings you down to land, and **Space** lets go of it again. It is carried by the air: up where the wind meets a slope, up in the thermals over rock and slopes in the sun, down in the lee. Take your hands off for a few seconds and it looks for rising air by itself. Green arrows show the nearest columns, and ice crystals drift with the air around you.
 - **No fall**: whatever would have been a fall becomes a hop. You bounce over rocks and slip round trees.
+- **Avalanches**: press **B** to set off the slope you look at, in any weather. It has to be steep and open; if it is not, the nearest one that can slide goes.
 
 ### Controls
 
@@ -121,10 +126,11 @@ Cornices hang over the lee side of the ridges. You can ski out onto the roof and
 | Space | hold and release to jump; get up; skip a lift ride |
 | A D, W S in the air | spin, flip |
 | Space in the air | open or let go of the parafoil (with the Parachute cheat) |
+| B | set off the slope you look at (with the Avalanches cheat) |
 | R, L, E | run again, back to a lift, board the lift you are at |
 | C, mouse drag | camera (chase, close, goggles, drone), look around |
 | M, Tab | trail map, goals |
-| 1-6 | weather: Bluebird, Broken cloud, Valley inversion, Overcast, Snowing, Storm |
+| 1-7 | weather: Bluebird, Broken cloud, Valley inversion, Overcast, Snowing, Storm, and Today, as in the title picture |
 | [ ] | turn the clock back, forward |
 | G, U, K, F, Esc | autopilot, hide display, save picture, full screen, pause |
 
@@ -191,6 +197,7 @@ The names and their order along each ridge are from the resort's trail map. The 
 - **Snow surface** (`relief` in `src/world.h`, `src/render/terrain.metal`): drifts, chop and bumps are one function, which the skis feel and the shader draws. Bumps stand at fixed scattered places and only their shape turns with the slope. Corduroy follows the groomer's path; its ridges and their shade are averaged over what each pixel covers, by formula, so that they fade out with distance instead of making patterns.
 - **Falls**: a 13-joint body at 960 Hz with inelastic contact. Skis release above 20 km/h.
 - **Slides** (`src/powder.h`): snow is held by friction and cohesion until a ski overloads it; the crack spreads from cell to cell, far where the slab is deep and the weak layer unbroken, and the released snow runs as a depth-averaged granular flow (0.3 m grid, Coulomb friction with Voellmy drag, both lower in deep fast flows) that picks up and drops snow, pushes skiers, tears the air along with it and leaves its track. Only disturbed ground is stored.
+- **Big avalanches** (`src/avalanche.h`, `src/render/avalanche.metal`): too much snow for cells of 0.3 m, so what happens inside a 4.8 m cell is described by averages over its depth, as in the models behind hazard maps. Two layers, each with its own mass and momentum: a dense core with Coulomb friction and Voellmy drag, which tears up the snow it runs over, and a powder cloud that the core throws up, that runs down under its own weight, swallows air, climbs the far side and settles. A step can be as long as a frame, so a kilometre of avalanche costs about 1 ms. The solver gives the cloud its height, density and speed; the billows are noise that travels with it. The friction and the rate at which powder is thrown up are set by hand, so that speed and reach come out in the usual range for avalanches of this size. They are not fitted to any real one, so do not judge a real slope by them.
 - **Rock and cornices** (`src/crags.h`, `src/render/cragmesh.h`): a map of how rocky each spot is comes from slope, ribs, sun and forest. There the surface is pushed outwards by broken blocks in four sizes, flattened along the beds: level grey limestone in the Rockies, rusty slate on edge in the Purcells, dark massive granite and greenstone on the coast, thick beds of tan limestone in the Tetons, brown quartzite dipping north-east in the Wasatch. Snow settles on the ledges. Cornices are traced along crests where gentle ground breaks to steep, larger on the side away from the west wind, and swept into a roof, a lip and a hollow. The meshes, from 12 cm to 4 m between vertices, are built by background threads around the camera; the physics uses the same functions.
 - **Powder in the air** (`src/render/fluff.metal`): the air around the skier is simulated on the GPU as an incompressible fluid, on three nested grids that follow the skier: 16 m across in 12.5 cm cells, 38 m in 60 cm cells and 154 m in 2.4 m cells. Each takes from the next what crosses its border, and gives way to it gradually, so no edge shows. Skis, bodies, falls, slides and wind stir it. It carries fine dust, which hangs and drifts in clouds, and heavier snow, which sinks and runs downhill in thin streams. Wind picks up loose snow in ribbons. In a hard stop the skis throw a curtain of loose lumps ahead and upwards; the air slows them, they crumble into powder, and the skier brakes into it. A slide drives the air over it and sheds powder where it is fast and ragged. The clouds are lit through their own depth and cast shadows. Beyond the grids, sprites stand in.
 - **People** (`src/people.h`): ways down are worked out from the mapped runs and lifts. Near you the regulars are full physical skiers; farther away they follow the same lines without the physics.
@@ -200,21 +207,23 @@ The names and their order along each ridge are from the resort's trail map. The 
 
 ## Checking changes
 
-`tools/check.sh` builds, then runs everything in the first list below and prints only a summary and what went wrong. `WORLD=kickinghorse tools/check.sh` does it on another mountain. `SKIP_LOOP=1 tools/check.sh` leaves out the last four, which use the graphics card.
+`tools/check.sh` builds, then runs everything in the first list below and prints only a summary and what went wrong. `WORLD=kickinghorse tools/check.sh` does it on another mountain. `SKIP_LOOP=1 tools/check.sh` leaves out the last six, which use the graphics card.
 
 ```
 ./openski --handling           # turn radius, stopping, carving, skating, the delay from key press to turn, legs on rolls, powder
 ./openski --bots 24            # racing bots on 24 courses: times, medals, and the cause of every fall
 ./openski --falls              # 24 falls (or --falls 480): a falling body never gains energy, slides and stops
 ./openski --crags              # cornices can be skied off, rocks stop you, runs are clear of them, and what is drawn is what you hit
-./openski --cheats             # huge air can be landed, no fall means none whatever the keys, the parafoil glides, dives, climbs with the hands off and lands
+./openski --cheats             # huge air can be landed, no fall means none whatever the keys, the parafoil glides, shoots ahead, dives, turns at once, never flies backwards, climbs with the hands off and lands
+./openski --avalanches         # whole bowls: how much goes, how far and how fast, that no snow is lost, that all of it stops, and that a frame has time for it
 ./openski --slides             # slides on smooth slopes: what lets go, how far it runs, that no snow is lost
 ./openski --people             # a day in the life of the other skiers, and their save file; an aerial tram, if there is one; whether any lift touches a house
 ./openski --selftest           # a scripted play-through: menus, race, lift, falls, night
 ./openski --fluffstrip         # powder in the air; fails if the fluid misbehaves
 ./openski --seams              # from above: fails if the edge of a powder grid shows in the picture (--only "calm breeze wind gale stop")
+./openski --tracks             # stopping, creeping, pivoting, carving: fails if snow is pressed where no ski has been, or a ski leaves no mark (--only "stop creep pivot carve deepstop deepcreep deeppivot deepturns")
 ./openski --treepop            # how suddenly trees change from one model to the next; fails if it can be seen
-./openski --travel             # to every mountain in data/ and back, by the menu
+./openski --travel             # to every mountain in data/ and back, by the menu, and from each title into the skiing; fails if the picture or the camera jumps (--legs 1: only to the next one, --plain: as on an imported mountain, which has no title picture)
 ```
 
 These measure or draw something to look at. Pictures go to `build/`, or to the folder given with `--out`.
@@ -224,10 +233,11 @@ These measure or draw something to look at. Pictures go to `build/`, or to the f
 ./openski --tour               # times nine demanding scenes against the 60 fps budget
 ./openski --photo larch chair  # high-quality stills: corduroy larch peaks powder chair, crystal cpr ribs cornice dusk, heaven aerial peak2peak rendezvous, corbets tram couloir massif village gate, hidden cirque basin lodge
 ./openski --turntable helmet   # a model by itself: skier helmet goggles chair bubble gondola cabin tram dock tower lattice terminal wing pack (no name: all of them)
-./openski --cheatstrip         # huge air, a rock, the parafoil from its opening to the landing, and the page of cheats (--only "menu air rock open fly sail land")
+./openski --cheatstrip         # huge air, a rock, the parafoil from its opening to the landing, and the page of cheats (--only "menu air rock open fly sail dash land")
 ./openski --daystrip           # one view through a day and a night (--weather 0..5, --day 1..365)
 ./openski --snowstrip          # the snow surface as the player sees it, groomed and not (--only "groomed ungroomed", or --run "Quasar,Piccolo" --at 0.35 --weather 0..5 --cam 0..3)
 ./openski --slidestrip         # one slide from release to rest (--hour H, --cam 0 for the player's view, 2 from far off, --least 400 for a big one, --full at the size of the game)
+./openski --avalanchestrip     # a big one: --cam 0 from the valley, 1 beside its path, 2 as a skier in its way, 3 on it, 4 where it breaks, 5 where it ends (--bowl 0..11, --size M2, --when "5,15,30", --hour H, --weather 0..5)
 ./openski --fluffstrip --only "wind night"   # or groomed dusting powder stop brake streams sluff backlit
 ```
 

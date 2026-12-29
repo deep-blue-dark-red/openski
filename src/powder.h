@@ -5,19 +5,21 @@
 // Size      Most of what lets go is a small sluff. Where deep snow lies on one unbroken weak layer, the crack hardly tires and a whole slope goes: thousands of cubic metres.
 // Release   A cell holds while friction and cohesion exceed the pull of the slope plus the weight of a ski. Deep snow has proportionally less cohesion. When a cell
 //           fails it hands part of its load to its neighbours, so a crack runs outward until it meets stronger, shallower or flatter snow.
+// Whole bowls  When the slab is deep and unbroken for hundreds of metres, avalanche.h takes over from here.
 // Flow      Depth-averaged granular flow (Savage-Hutter with Voellmy drag): gravity and the slope of the moving surface drive it, the bed holds it back with Coulomb
 //           friction, drag limits its speed; deep fast flows rub less, so big slides run faster and farther. Fast snow picks up more from the bed, slow snow settles. Upwind finite volumes conserve every kilogram.
 #pragma once
-#include "render/renderer.h"
+#include "avalanche.h"
 
 struct Powder {
+    Avalanche big; float danger = 0 /* 0..1: how readily whole bowls go, from the weather */, calmT = 60 /* s until the next may go by itself */;
     static constexpr int B = PowderPatch::N, WIN = PowderPatch::WINDOW; static constexpr float C = PowderPatch::CELL, BS = B * C, G = 9.81f, EPS = .003f;
     static constexpr float MU = .37f /* deep moving snow stops below 20 degrees */, MU0 = .50f, STICK = .012f /* cohesion, m: thin sheets of snow stop sooner */, XI = 1100 /* Voellmy drag, m/s2 */, MU1 = .24f, XI1 = 5200 /* the same two for a deep, fast flow */, FAST = 32 /* m/s */, CAP = 4200 /* m3 in motion, as much as a frame has time for */;
     struct Block { int bi = 0, bj = 0; float bed[B * B], rest0[B * B], rest[B * B], h[B * B], mx[B * B], mz[B * B], hold[B * B], tan[B * B], stir[B * B], slab[B * B] /* how well a crack carries, 0..1 */, nr[B * B], nh[B * B], nx[B * B], nz[B * B]; int mark[B * B] = {}; bool live = false, changed = false, dirty = false; float calm = 0; };
-    struct Flow { float h = 0; vec2 u; };
+    struct Flow { float h = 0; vec2 u; bool big = false; };
     struct Dust { vec3 p, v; float h; };
 
-    const World* w = nullptr; float fresh = 0; std::unordered_map<u64, std::unique_ptr<Block>> all; Block* slot[WIN * WIN] = {}; bool drawn[WIN * WIN] = {}; std::vector<Block*> live; int ci = 1 << 20, cj = 0; vec2 centre;
+    const World* w = nullptr; void on(const World& W) { w = big.w = &W; big.onTake = [this](int i, int j) { if (Block* b = find(i, j)) strip(*b); }; } float fresh = 0; std::unordered_map<u64, std::unique_ptr<Block>> all; Block* slot[WIN * WIN] = {}; bool drawn[WIN * WIN] = {}; std::vector<Block*> live; int ci = 1 << 20, cj = 0; vec2 centre;
     struct Crack { int i, j; float e; }; std::vector<Crack> front, next; std::vector<Dust> dust; Rng r{31}; float crackT = 0;
     float since = 9, sinceBig = 99 /* s; after a whole slope has gone, what is left around it holds for a while */, event = 0, limit = 0 /* m3 this slide can let go */, rumble = 0 /* 0..1, a big one close by */, biggest = 0, moving = 0 /* m3 */, released = 0, fastest = 0, roar = 0; int slides = 0; // for sound, checks and the display
 
@@ -28,37 +30,47 @@ struct Powder {
     Block* find(int bi, int bj) const { Block* b = slot[slotOf(bi, bj)]; if (b && b->bi == bi && b->bj == bj) return b; auto it = all.find(key(bi, bj)); return it == all.end() ? nullptr : it->second.get(); }
 
     // How far the snow surface stands above (or below) where it lay before anything moved. The skis and the picture both use this.
-    float delta(float x, float z) const {
+    float delta(float x, float z) const { return big.delta(x, z) + own(x, z); }
+    float own(float x, float z) const { // without what a big one did
         if (all.empty()) return 0; float u = x / C - .5f, v = z / C - .5f; int i = (int)std::floor(u), j = (int)std::floor(v); u -= i; v -= j;
         auto g = [&](int a, int b) { int bi = a >> 4, bj = b >> 4; const Block* q = slot[slotOf(bi, bj)]; if (!q || q->bi != bi || q->bj != bj || !q->changed) return 0.f; int k = at(a, b); return q->rest[k] + q->h[k] - q->rest0[k]; };
         return lerpf(lerpf(g(i, j), g(i + 1, j), u), lerpf(g(i, j + 1), g(i + 1, j + 1), u), v); }
-    Flow flow(float x, float z) const { Flow f; if (live.empty()) return f; int i = cell(x), j = cell(z); const Block* q = slot[slotOf(i >> 4, j >> 4)]; if (!q || q->bi != i >> 4 || q->bj != j >> 4 || !q->live) return f; int k = at(i, j); f.h = q->h[k]; if (f.h > EPS) f.u = vec2(q->mx[k], q->mz[k]) / f.h; return f; }
+    bool still() const { return live.empty() && big.still(); }
+    Flow flow(float x, float z) const { Flow f; if (!big.live.empty()) { Avalanche::Flow b = big.flow(x, z); if (b.h > .1f) { f.h = b.h; f.u = b.u; f.big = true; return f; } } if (live.empty()) return f; int i = cell(x), j = cell(z); const Block* q = slot[slotOf(i >> 4, j >> 4)]; if (!q || q->bi != i >> 4 || q->bj != j >> 4 || !q->live) return f; int k = at(i, j); f.h = q->h[k]; if (f.h > EPS) f.u = vec2(q->mx[k], q->mz[k]) / f.h; return f; }
 
     Block* make(int bi, int bj) {
         if (Block* b = find(bi, bj)) return b; auto p = std::make_unique<Block>(); Block* b = p.get(); b->bi = bi; b->bj = bj;
         for (int j = 0; j < B; j++) for (int i = 0; i < B; i++) { int k = j * B + i; float x = (bi * B + i + .5f) * C, z = (bj * B + j + .5f) * C, d = w->sinkDepth(x, z, fresh); vec4 m = w->mask(w->maskA, x, z); vec3 n = w->normal(x, z, 1.2f);
             b->rest[k] = b->rest0[k] = d; b->bed[k] = w->surface(x, z, fresh) - d; b->h[k] = b->mx[k] = b->mz[k] = b->stir[k] = 0; b->tan[k] = std::sqrt(n.x * n.x + n.z * n.z) / std::max(.1f, n.y);
             b->hold[k] = .56f + .10f * gnoise(x / 7, z / 7, 311) + .16f * gnoise(x / 34, z / 34, 313) + .45f * m.y /* trees anchor the snow */ + .6f * (m.x + m.z) /* rolled and ploughed */; b->slab[k] = smoothstep(-.12f, .30f, gnoise(x / 120, z / 120, 317)) * smoothstep(.15f, .38f, d) * smoothstep(.46f, .62f, b->tan[k]) * saturate(1 - 2.5f * m.y) * saturate(1 - 2 * (m.x + m.z)); }
+        if (big.used && big.scoured((bi + .5f) * BS, (bj + .5f) * BS)) strip(*b);
         Block*& s = slot[slotOf(bi, bj)]; if (std::abs(bi - ci) < WIN / 2 && std::abs(bj - cj) < WIN / 2) s = b; all[key(bi, bj)] = std::move(p); return b; }
+    static void strip(Block& b) { for (int k = 0; k < B * B; k++) { b.bed[k] += b.rest[k]; b.rest0[k] -= b.rest[k] + b.h[k]; b.rest[k] = b.h[k] = b.mx[k] = b.mz[k] = b.stir[k] = 0; } } // its loose snow has gone with a big one, or lies packed in the debris; the shape of the ground stays as it was
     void wake(Block* b) { b->calm = 0; b->changed = b->dirty = true; if (!b->live) { b->live = true; live.push_back(b); } }
     static float strength(const Block& b, int k) { return b.hold[k] + .042f / std::max(.03f, b.rest[k]); }
     static bool ready(const Block& b, int k) { return b.rest[k] > .11f && b.h[k] < .03f; }
 
     // Loose snow of this depth on this slope could slide: a cheap test before anything is stored
-    bool prone(float x, float z) const { if (!w->near.inside(x, z, 60) || w->sinkDepth(x, z, fresh) < .12f) return false; vec3 n = w->normal(x, z, 1.2f); return n.x * n.x + n.z * n.z > sq(.38f * n.y); }
+    bool prone(float x, float z) const { if (!w->near.inside(x, z, 60) || w->sinkDepth(x, z, fresh) < .12f) return false; vec3 n = w->normal(x, z, 1.2f); return n.x * n.x + n.z * n.z > sq(.38f * n.y) && !big.scoured(x, z); }
     // Weight on the snow at a point; extra is the added pull as a slope tangent, about 0.2 for a standing skier
     bool press(float x, float z, float extra, float reach) {
-        if (since < 2.6f || moving > 250) return false; /* one slide at a time: the snow round a fresh break has just been relieved */ bool cut = false; float carry = 0; int i0 = cell(x - reach), i1 = cell(x + reach), j0 = cell(z - reach), j1 = cell(z + reach); for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { float d = length(vec2((i + .5f) * C - x, (j + .5f) * C - z)) / reach; if (d > 1) continue; Block* b = make(i >> 4, j >> 4); int k = at(i, j); if (ready(*b, k) && b->tan[k] + extra * (1 - .5f * d) > strength(*b, k)) { front.push_back({i, j, 1}); cut = true; carry = std::max(carry, b->slab[k]); } }
-        if (cut) { slides++; since = 0; event = released; limit = 70 + 3000 * sq(carry * saturate((sinceBig - 25) / 30)) * r.range(.45f, 1); if (limit > 400) sinceBig = 0; } return cut; }
+        if (since < 2.6f || moving > 250 || big.moving > 4000) return false; /* one slide at a time: the snow round a fresh break has just been relieved */ bool cut = false; float carry = 0; int i0 = cell(x - reach), i1 = cell(x + reach), j0 = cell(z - reach), j1 = cell(z + reach); for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { float d = length(vec2((i + .5f) * C - x, (j + .5f) * C - z)) / reach; if (d > 1) continue; Block* b = make(i >> 4, j >> 4); int k = at(i, j); if (ready(*b, k) && b->tan[k] + extra * (1 - .5f * d) > strength(*b, k)) { front.push_back({i, j, 1}); cut = true; carry = std::max(carry, b->slab[k]); } }
+        if (cut) { slides++; since = 0; event = released; limit = 70 + 3000 * sq(carry * saturate((sinceBig - 25) / 30)) * r.range(.45f, 1); if (limit > 400) sinceBig = 0; if (danger > 0 && carry > .35f && big.since > 90 && r.f() < .4f * danger * carry && big.zone({x, z}, 16000) > 9000 && big.release({x, z}, bowl(), 6)) { front.clear(); limit = 0; sinceBig = 0; } } return cut; }
+    float bowl() { return 9000 + 170000 * std::pow(r.f(), 2.2f); } // m2 that let go: most are middling, now and then one is huge
+    // Sometimes a bowl goes by itself, somewhere in sight but never above the skier or above houses. ahead: the way one looks
+    bool wild(float dt, vec2 me, vec2 ahead) {
+        if (danger <= 0 || !big.still()) return false; if ((calmT -= dt) > 0) return false; calmT = 3; for (int tries = 0; tries < 8; tries++) { const float a = std::atan2(ahead.y, ahead.x) + r.range(-1.1f, 1.1f), d = r.range(320, 1500); const vec2 p = me + vec2(std::cos(a), std::sin(a)) * d; if (big.load(p.x, p.y) < Avalanche::LOADED || big.scoured(p.x, p.y) || big.zone(p, 16000) < 9000) continue;
+        const auto way = big.wayDown(p); if (way.size() < 20 || w->height(p.x, p.y) - w->height(way.back().x, way.back().y) < 130) continue; bool ok = true; for (auto& q : way) { ok &= length(q - me) > 210; for (auto& b : w->buildings) ok &= length(b.c - q) > 130; }
+            if (!ok || !big.release(p, bowl(), 10)) continue; calmT = lerpf(900, 260, danger) * r.range(.6f, 1.5f); return true; } return false; }
     // Snow thrown by the skis lands and may run on by itself: a sluff
     void toss(vec3 p, vec3 v, float kg) { int i = cell(p.x), j = cell(p.z); Block* b = make(i >> 4, j >> 4); int k = at(i, j); if (b->tan[k] < .5f || b->h[k] > .4f) return; float d = std::min(kg / (110 * C * C), std::max(0.f, b->rest[k] - .06f) * .25f); if (d < .002f) return; b->rest[k] -= d; b->h[k] += d; b->mx[k] += d * v.x * .5f; b->mz[k] += d * v.z * .5f; b->stir[k] = std::max(b->stir[k], .35f); wake(b); }
 
     void setFresh(float f) { // new snow settles on old slides and leaves their shape; a thaw takes it away again
-        for (auto& kv : all) { auto& b = *kv.second; for (int k = 0; k < B * B; k++) { float x = (b.bi * B + (k & (B - 1)) + .5f) * C, z = (b.bj * B + k / B + .5f) * C, add = std::max(w->sinkDepth(x, z, f) - w->sinkDepth(x, z, fresh), -b.rest[k]); b.rest[k] += add; b.rest0[k] += add; b.bed[k] -= add; } } fresh = f; }
-    void clear() { for (int s = 0; s < WIN * WIN; s++) if (drawn[s]) stale.push_back(s); all.clear(); live.clear(); front.clear(); next.clear(); dust.clear(); memset(slot, 0, sizeof slot); moving = roar = rumble = 0; }
+        for (auto& kv : all) { auto& b = *kv.second; for (int k = 0; k < B * B; k++) { float x = (b.bi * B + (k & (B - 1)) + .5f) * C, z = (b.bj * B + k / B + .5f) * C, add = std::max(w->sinkDepth(x, z, f) - w->sinkDepth(x, z, fresh), -b.rest[k]); b.rest[k] += add; b.rest0[k] += add; b.bed[k] -= add; } } fresh = big.fresh = f; }
+    void clear() { big.clearAll(); calmT = 60; for (int s = 0; s < WIN * WIN; s++) if (drawn[s]) stale.push_back(s); all.clear(); live.clear(); front.clear(); next.clear(); dust.clear(); memset(slot, 0, sizeof slot); moving = roar = rumble = 0; }
 
-    void step(float dt, vec2 c) {
-        follow(c); dust.clear(); since += dt; sinceBig += dt; biggest = std::max(biggest, released - event); crackT = std::min(crackT + dt, .05f); while (crackT >= 1 / 60.f) { crackT -= 1 / 60.f; for (int k = front.size() > 260 ? 3 : front.size() > 90 ? 2 : 1; k > 0; k--) spread(); } if (live.empty()) { moving = fastest = 0; roar = approach(roar, 0, 2, dt); rumble = approach(rumble, 0, 2, dt); return; }
+    void step(float dt, vec2 c, vec2 wind = {}) {
+        big.step(dt, c, wind); follow(c); dust.clear(); since += dt; sinceBig += dt; biggest = std::max(biggest, released - event); crackT = std::min(crackT + dt, .05f); while (crackT >= 1 / 60.f) { crackT -= 1 / 60.f; for (int k = front.size() > 260 ? 3 : front.size() > 90 ? 2 : 1; k > 0; k--) spread(); } if (live.empty()) { moving = fastest = 0; roar = approach(roar, 0, 2, dt); rumble = approach(rumble, 0, 2, dt); return; }
         float top = 1; for (Block* b : live) for (int k = 0; k < B * B; k++) if (b->h[k] > EPS) top = std::max(top, std::max(std::fabs(b->mx[k]), std::fabs(b->mz[k])) / b->h[k]); fastest = top; int n = clampv((int)std::ceil(dt * (top + 1.5f) / (.25f * C)), 1, 8); for (int s = 0; s < n; s++) advance(std::min(dt / n, .25f * C / (top + 1.5f))); // a cell can never lose more than it holds
         moving = 0; float near = 0; for (size_t q = 0; q < live.size();) { Block* b = live[q]; float m = 0; for (int k = 0; k < B * B; k++) m += b->h[k]; m *= C * C; moving += m; vec2 o((b->bi + .5f) * BS, (b->bj + .5f) * BS); near += m / (1 + sq(length(o - centre) / 22)); b->dirty = true; if (m > .002f) { b->calm = 0; if (live.size() < 90 || r.f() * live.size() < 90) puff(*b, dt); } else b->calm += dt; if (b->calm > .6f && m <= 0) { b->live = false; live[q] = live.back(); live.pop_back(); } else q++; }
         roar = approach(roar, saturate(near / 30) * saturate(top / 6), 5, dt); rumble = approach(rumble, saturate(near / 500 - .06f) * saturate(top / 9), 4, dt); }

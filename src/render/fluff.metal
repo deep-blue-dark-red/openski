@@ -7,13 +7,13 @@ R"MSL(
 // incompressible, then carry two kinds of powder: dust that hangs in clouds, and heavier snow that sinks and runs down the slope in streams.
 #define GRID const int2 N = FGRID[P.n.y]; const int FN = N.x, FY = N.y; (void)FY;
 inline float snowTop(constant Terrain& T, constant Frame& F, float2 w, float cell) { // the surface vTerrain draws, at the detail of the grid
-    float h = terrainH(T, w, cell) + snowRelief(T, F, w, cell); return h + deformLevel(T, F, w, cell).x + powderAt(T, F, w).x; }
+    float h = terrainH(T, w, cell) + snowRelief(T, F, w, cell); return h + deformLevel(T, F, w, cell).x + powderAt(T, F, w).x + avalAt(T, F, w, cell).x; }
 inline float2 windOver(constant FluffP& P, float2 w) { // 3.5 m up: comes in gusts, and is never quite still
     float t = P.t.x; float2 u = P.wind.xy; float a = gnoise((w - u * t) / 11, 601), b = gnoise((w - u * t * .8) / 4.3, 603), c = gnoise(w / 5 + t * .21, 605), d = gnoise(w / 5 - t * .17, 607); return u * (1 + .6 * a) + float2(-u.y, u.x) * .30 * b + .22 * float2(c, d); }
 // The next coarser grid at a place given in cells of this one; nothing where there is none
 inline float4 fluffFrom(texture3d<float> up, constant FluffP& P, float3 q) { if (!P.up.z) return 0; const float k = P.a.x / P.a.z; const int2 N = FGRID[P.n.y + 1]; float3 g = float3((float(P.o.x) + q.x) * k - float(P.up.x), q.y * k, (float(P.o.y) + q.z) * k - float(P.up.y)); if (!fluffIn(g.xz, N.x) || g.y > N.y) return 0; return up.sample(sWin, fluffUV(float3(g.x, clamp(g.y, .5, N.y - .5), g.z), P.up.xy, N), level(0)); }
 kernel void kFluffGround(texture2d<float, access::write> o [[texture(0)]], texture2d<float, access::write> air [[texture(1)]], texture2d<float, access::write> run [[texture(2)]], texture2d<float> flow [[texture(3)]], constant Frame& F [[buffer(0)]], constant FluffP& P [[buffer(1)]], constant Terrain& T [[buffer(2)]], uint2 p [[thread_position_in_grid]]) { GRID // height, slope, loose snow lying there; and the wind above
-    float c = P.a.x, e = max(c, .2); float2 w = (float2(fluffCell(p, P.o.xy, FN)) + .5) * c; float4 A = T.maskA.sample(sLin, uvNear(w), level(0)), B = T.maskB.sample(sLin, uvNear(w), level(0)); air.write(float4(windOver(P, w), 0, 0), p);
+    float c = P.a.x, e = max(c, .2); float2 w = (float2(fluffCell(p, P.o.xy, FN)) + .5) * c; float4 A = T.maskA.sample(sLin, uvNear(w), level(0)), B = T.maskB.sample(sLin, uvNear(w), level(0)); air.write(float4(windOver(P, w) + .6 * avalWind(T, F, w), 0, 0), p);
     { float4 r = 0; if (F.powder.w > 0) { float2 q = abs(w - F.powder.xy); float in = 1 - smoothstep(F.powder.z - 12, F.powder.z - 2, max(q.x, q.y)); if (in > 0) r = flow.sample(sRep, w / FLOW_SPAN, level(0)) * in; } run.write(r.x > .004 ? float4(r.yz / r.x, r.x, r.w) : float4(0), p); } // a slide passing over it: its speed, its depth, and how much of its surface tears off
     o.write(float4(snowTop(T, F, w, c), (snowTop(T, F, w + float2(e, 0), c) - snowTop(T, F, w - float2(e, 0), c)) / (2 * e), (snowTop(T, F, w + float2(0, e), c) - snowTop(T, F, w - float2(0, e), c)) / (2 * e), (F.snow.x * (1 - A.x) + .012) * (1 - .6 * B.z) * (1 - A.z)), p); }
 

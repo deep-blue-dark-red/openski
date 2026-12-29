@@ -29,6 +29,9 @@
         float4 deform2;         /* wide track map */                                                                \
         float4 lens;            /* aperture radius, focus distance, sample index, sample count */                   \
         float4 powder;          /* map of snow that has slid: centre x, z, half size in metres, 1 if anything has moved */\
+        float4 aval;            /* map of big avalanches: centre x, z, half size in metres, 1 if there is one, 2 if there is powder in the air */\
+        float4 avalLo, avalHi;  /* box round the cloud; w of the second: height of the tallest part */              \
+        float4 avalMove;        /* how far the cloud has come as a whole in x and z, and how fast it goes */        \
         float4 lampP[9];        /* camera-relative position and power; the first is the skier's headlamp */         \
         float4 lampD[9];        /* direction, cosine of the cone's edge */                                          \
         float4 fluff[3];        /* powder in the air, three nested grids, finest first: first cell in x and z, cell size, 1 if in use */\
@@ -48,7 +51,7 @@
     struct ObjInst { float4x4 m; float4x4 prev; float4 tint; };                                                     \
     struct SkinVtx { packed_float3 p; uint n; uint bone; uint weight; uint col; uint mat; };                        \
     struct Particle { packed_float3 p; float size; packed_float3 v; float life; float alpha; float seed; float kind; float age; }; \
-    struct Splat { float4 a; float4 b; };                  /* track segment: x0 z0 x1 z1 | half width, depth, berm, softness */ \
+    struct Splat { float4 a; float4 u; float4 b; };        /* swept by a ski: middle before, now | half its length before, now | half width, depth, berm, softness */ \
     struct UIVtx { packed_float2 p; packed_float2 uv; uint col; };
 #define STR_(...) #__VA_ARGS__
 #define STR(...) STR_(__VA_ARGS__)

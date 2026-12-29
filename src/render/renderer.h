@@ -17,8 +17,9 @@ enum { BONES = 26 };
 struct Actor { mat4 bone[BONES], prev[BONES]; vec4 tint[8]; bool headless = false; }; // tint: jacket, pants, helmet, gloves, boots, skis, accent, lens; headless: seen from inside, so head and trunk are only in the shadow
 struct Object { int mesh; mat4 m, prev; vec4 tint = vec4(1, 1, 1, 0); };
 struct ParticleCPU { vec3 p; float size; vec3 v; float life; float alpha, seed, kind, age; };
-struct TrackSplat { float x0, z0, x1, z1, half, depth, berm, soft; };
+struct TrackSplat { float x0, z0, x1, z1 /* the middle of the ski before and now */, ax0, az0, ax1, az1 /* from there to its tip, before and now */, half, depth, berm, soft; }; // what a ski swept over between two frames
 struct PowderPatch { static constexpr int N = 16, WINDOW = 64 /* blocks across the map, which wraps around */; static constexpr float CELL = .3f; static constexpr int RUN = 4; float v[N * N * 2]; float run[RUN * RUN * 4] = {}; }; // change in snow height, how churned up it is; and the snow in motion on 1.2 m cells: depth, depth times velocity, how ragged it is
+struct AvalPatch { static constexpr int N = 16, WINDOW = 64 /* tiles across the map, which wraps around */; static constexpr float CELL = 4.8f /* one block of a PowderPatch */; __fp16 ground[N * N * 4]; __fp16 cloud[N * N * 4]; __fp16 core[N * N * 4]; }; // a big avalanche: change in snow height times how disturbed it is, that, how churned | kg of powder in a m3; that times how high it reaches and times its velocity | depth of flowing snow, that times its velocity, the hardest push so far in kPa
 struct UIVertex { float x, y, u, v; u32 col; };
 struct Glyph { float u0, v0, u1, v1, w, h, ox, oy, adv; };
 
@@ -29,7 +30,7 @@ struct Lamp { vec3 p; float power = 0; vec3 dir = vec3(0, -1, 0); float cone = -
 struct Scene {
     Camera cam; vec3 sun = vec3(0, 1, 0); float time = 0; vec3 moon = vec3(0, -1, 0); float moonlight = 0, sidereal = 0, latitude = .9f; std::vector<Lamp> lamps; // moonlight: strength of the full moon, 0 = no night sky
     Weather wx; Look look; vec3 focusPoint; // track maps are centred here
-    std::vector<Object> objects; std::vector<Actor> actors; std::vector<ParticleCPU> particles; std::vector<TrackSplat> tracks; std::unordered_map<int, PowderPatch> powder; vec2 powderAt; bool slid = false; std::vector<FluffSource> fluff; vec3 fluffAt; bool windy = false, sliding = false; /* the widest grid of air is needed: snow drifts, or a slide throws it up */ float dt = 0; // tracks: new since last frame; powder: changed blocks by map slot
+    std::vector<Object> objects; std::vector<Actor> actors; std::vector<ParticleCPU> particles; std::vector<TrackSplat> tracks; std::unordered_map<int, PowderPatch> powder; vec2 powderAt; bool slid = false; std::unordered_map<int, AvalPatch> aval; bool slidBig = false, cloudy = false; vec3 avalLo, avalHi; float avalTall = 0; vec4 avalMove; /* big avalanches: changed tiles, whether there are any, a box round their cloud, how far and how fast it moves */ std::function<bool(float, float)> wipe; /* old ski tracks that have been run over */ std::vector<FluffSource> fluff; vec3 fluffAt; bool windy = false, sliding = false; /* the widest grid of air is needed: snow drifts, or a slide throws it up */ float dt = 0; // tracks: new since last frame; powder: changed blocks by map slot
     std::vector<UIVertex> ui; bool cut = false;                    // cut: camera jumped, drop history
 };
 struct MeshData { struct V { float p[3]; u32 n; float u, v; u32 col, mat; }; std::vector<V> v; std::vector<u32> i;
@@ -55,6 +56,7 @@ struct Renderer {
     std::vector<u8> photo(Scene& s, int samples, float shutter = 0); // accumulates many jittered frames; returns RGB, top row first
     void setProfile(bool on); std::string profileReport(); // time every pass separately (slows the frame down)
     FluffStats fluffStats(int level);                   // reads the air back; slow, for checks
+    std::vector<float> trackMap(vec2& org, float& cell, int& n); // reads the near track map back, how deep n x n spots are pressed and how high snow is piled on them; slow, for checks
     std::string cragReport();                           // how the streaming of rock and cornices keeps up
     float fixDetail = 0; int onlyLod = -1; void rewind();  // for checks: hold the level of detail (0 = steer it by frame time); draw every tree as 0 full, 1 light, 2 picture; start the frame count, and so all noise, again
     void settle();                                      // adapt the exposure at once instead of over a second
