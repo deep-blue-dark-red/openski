@@ -91,11 +91,15 @@ Sixty regulars live on the mountain, each with a name, a pace and a taste in run
 
 Every turn throws powder that billows, hangs and drifts on the wind, even from a groomed run. Heavier snow runs downhill beside your tracks in thin streams, and strong wind lifts ribbons of it off the ground.
 
+<img src="images/powder.jpg" alt="Powder turn above valley fog at Lake Louise" width="560">
+
 Deep snow on steep ground can also slide. In Valley inversion, Snowing and Storm weather, slopes above about 25 degrees that are not groomed, which means most black runs, can let go as you ski them. Most slides are small. Where deep snow lies on one unbroken weak layer, the crack runs on and a whole slope goes: up to about 2,000 cubic metres, under a cloud of powder. That happens mostly in Storm weather. A slide pushes you along and a deep one takes you off your feet, so ski out to the side and keep moving. The scars and debris stay until you quit.
 
-Rarely, a whole bowl breaks away: tens to hundreds of thousands of cubic metres, at up to 180 km/h, for a kilometre or two. It leaves a wall of snow where it broke, flattens the forest in its way and pushes a cloud of powder ahead that can stand 100 m high and hangs in the valley for minutes. If you set one off, you have a few seconds while the slab still carries you. The blast of the cloud alone can knock you over. In snowy weather one goes by itself now and then, somewhere in the distance but never above you. To see one whenever you like, switch on **Avalanches** under Cheats.
+Rarely, a whole bowl breaks away: tens to hundreds of thousands of cubic metres, at up to 180 km/h, for a kilometre or two. It leaves a wall of snow where it broke, flattens the forest in its way and pushes a cloud of powder ahead that can stand 100 m high and hangs in the valley for minutes. If you set one off, you have a few seconds while the slab still carries you. The blast of the cloud alone can knock you over. In snowy weather one goes by itself now and then, somewhere in the distance but never above you.
 
-<img src="images/powder.jpg" alt="Powder turn above valley fog at Lake Louise" width="560">
+To trigger an avalanche yourself with dynamite, open **Cheats** in the menu, enable **Avalanches**, and press **B** to set off the slope you are looking at — ideally while parafoiling (with **Parachute** enabled) so you can watch the whole slope come down from above.
+
+![Massive avalanche down Jackson Hole seen while parafoiling](images/avalanche.jpg)
 
 ### Rock and cornices
 
@@ -117,7 +121,7 @@ Cornices hang over the lee side of the ridges. You can ski out onto the roof and
 - **Huge air**: jumps throw you about 8 m up, lips throw you further than they should, and your legs take any landing. You can still land sideways and fall.
 - **Parachute**: press **Space** in the air, or just after a jump, to open a parafoil. **A** and **D** turn, **W** or the up arrow tips the sail over its nose: it shoots ahead, from 40 to 70 km/h within a second, and then dives at up to about 120 km/h (let go to swoop up again), **S** brakes and brings you down to land, and **Space** lets go of it again. It is carried by the air: up where the wind meets a slope, up in the thermals over rock and slopes in the sun, down in the lee. Take your hands off for a few seconds and it looks for rising air by itself. Green arrows show the nearest columns, and ice crystals drift with the air around you.
 - **No fall**: whatever would have been a fall becomes a hop. You bounce over rocks and slip round trees.
-- **Avalanches**: press **B** to set off the slope you look at, in any weather. It has to be steep and open; if it is not, the nearest one that can slide goes.
+- **Avalanches**: press **B** to trigger an avalanche with dynamite on the slope you look at, in any weather — ideally while parafoiling (with **Parachute** on) for the best view. The slope has to be steep and open; if it is not, the nearest one that can slide goes.
 
 ### Controls
 
@@ -130,7 +134,7 @@ Cornices hang over the lee side of the ridges. You can ski out onto the roof and
 | Space | hold and release to jump; get up; skip a lift ride |
 | A D, W S in the air | spin, flip |
 | Space in the air | open or let go of the parafoil (with the Parachute cheat) |
-| B | set off the slope you look at (with the Avalanches cheat) |
+| B | trigger an avalanche with dynamite on the slope you look at (with the Avalanches cheat) |
 | R, L, E | run again, back to a lift, board the lift you are at |
 | C, mouse drag | camera (chase, close, goggles, drone), look around |
 | M, Tab | trail map, goals |
